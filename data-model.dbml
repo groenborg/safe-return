@@ -9,7 +9,7 @@ Project safe_return {
   Account scoping: every table carries account_id, directly or through its parent
   (loans via items, checklist tables via checklists), and every query is filtered
   to the signed-in user's account on the server (E-32).
-  Platform operators are stored in their own table, separate from account users.
+  Platform operators are not stored: they work through a CLI (E-38).
   All timestamps are stored in UTC and shown in the account's time zone (E-28).
   '''
 }
@@ -76,20 +76,18 @@ Table invitations {
   account_id uuid [ref: > accounts.id, note: 'Null = sign-up invitation for a new account (E-31)']
   email text [not null]
   role user_role [not null, note: 'owner only for sign-up invitations']
-  token_hash text [not null, note: "The link's secret, stored hashed"]
-  invited_by uuid [not null, note: 'A users.id or a platform_operators.id (no FK: can point at either)']
-  expires_at timestamptz [not null, note: '7 days after sending (E-37)']
+  token_hash text [not null, note: "The link's secret, stored hashed; replaced on resend, so the earlier link stops working (E-37)"]
+  invited_by uuid [ref: > users.id, note: 'The admin who sent it; null for sign-up invitations sent from the platform operator CLI (E-38)']
+  expires_at timestamptz [not null, note: '7 days after sending; reset on resend (E-37)']
   accepted_at timestamptz [note: 'Null until used; the user is created at that moment']
+  revoked_at timestamptz [note: 'Set when an admin revokes a pending invitation (E-37)']
+  revoked_by uuid [ref: > users.id, note: 'The admin who revoked it']
+  created_at timestamptz [not null]
 
-  Note: 'Single-use. Pending invitations are listed on the Users page (E-01).'
-}
-
-Table platform_operators {
-  id uuid [pk]
-  name text [not null]
-  email text [not null, unique, note: 'Used for magic-link sign-in']
-  totp_secret text [not null, note: 'Second factor (E-38), stored encrypted']
-  created_at timestamptz [not null, note: 'Created from configuration, never by sign-up']
+  Note: '''
+  Single-use. Pending = accepted_at and revoked_at are null and expires_at is in the future.
+  Pending invitations are listed on the Users page (E-01).
+  '''
 }
 
 Table users {
@@ -223,7 +221,6 @@ Table checklist_answers {
 TableGroup v1 {
   accounts
   invitations
-  platform_operators
   users
   items
   loans

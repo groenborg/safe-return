@@ -7,7 +7,7 @@ One organisation's private space in Safe Return; every user, item and loan belon
 _Avoid_: organisation, tenant, workspace
 
 ## Platform operator
-A person who runs Safe Return itself and creates accounts by sending sign-up invitations; not a member of any account.
+A person who runs Safe Return itself and creates accounts by sending sign-up invitations from a command-line tool; not a member of any account, with no page or sign-in in the app.
 _Avoid_: operator (on its own), super admin, staff
 
 ## Owner
