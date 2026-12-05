@@ -409,28 +409,29 @@ Admins can require that returns of particular items are approved before the item
 - **X-47 Admin return counts as approval.** When an admin marks a loan returned (E-06) on an item with return check on, `approved_by` / `approved_at` are set and the loan goes straight to returned.
 - **X-48 Awaiting check on v1 screens.** The user page (E-03) keeps an awaiting-check loan listed, marked Awaiting check, until it is approved; the equipment list status filter (E-08) gains Awaiting check; an item awaiting check cannot be archived (E-11): admin is told it is awaiting check and linked to the Returns queue.
 
-## Wireframe screens mapped to Essential and Extra
+## Screens mapped to Essential and Extra
 
-Six of the twelve wireframe screens are needed in a reduced form for v1; the rest are Extra. v1 also needs three screens that have no wireframe yet (N1–N3 below), and X10 adds a fourth (N4); each needs a wireframe before it is built. Checklists (X8) have no wireframe yet: they need an admin checklist builder and a step-by-step checklist on the phone.
+Nine screens are needed for v1, most with Extra parts added later; the rest are Extra only.
 
-| # | Screen | v1 scope (Essential) | Deferred (Extra) |
-| --- | --- | --- | --- |
-| 2 | Equipment list | Table, search, category + status filter, Add item | Overdue / Reserved tabs, next reservation column, QR stickers button |
-| 3 | Equipment detail → Item detail | Fields, current borrower, loan history, edit / archive, Mark returned | Availability calendar, next reservations, QR sticker card, extend loan |
-| 6 | Borrowers → Users | User list, pending invitations, current loans per user, open a user's loans | Overdue, upcoming, total loans, Start a loan for this user |
-| 7 | Add equipment → Add item | Item details form (create + edit) | Photo, max loan length, borrow policy, QR sticker section, sticker preview |
-| 10 | Scanned item → Item page (user) | Item info, Available / On loan, Borrow now | Arrived via scan, 2-week strip, return-by limit, Reserve for later |
-| 12 | My loans | Current loans with Return, History tab | Scan to return, Ask to extend, Reserved section, Requests tab |
-| 1 | Dashboard | — | All (X5) |
-| 4 | Calendar timeline | — | All (X2) |
-| 5 | New loan (admin) | — | All (X2); v1 admins borrow via the user screens |
-| 8 | QR labels → QR stickers | — | All (X3) |
-| 9 | Scan sticker | — | All (X3 / X4) |
-| 11 | Book dates → Reserve dates | — | All (X2) |
-| N1 | Sign in and sign-up (new, no wireframe) | Magic-link sign-in; accept an invitation (name, phone); accept a sign-up invitation (organisation name, name, phone) | — |
-| N2 | Account settings (new, no wireframe) | Name, time zone, promote / demote admins, transfer ownership, delete account | Plans and billing (X-43) |
-| N3 | Operator page (new, no wireframe) | Operator sign-in with second factor, send sign-up invitations, list accounts, restore deleted accounts | Operator console (X-44) |
-| N4 | Returns queue (new, no wireframe) | — | All (X10) |
+| Screen | v1 scope (Essential) | Deferred (Extra) |
+| --- | --- | --- |
+| Sign in and sign-up | Magic-link sign-in; accept an invitation (name, phone); accept a sign-up invitation (organisation name, name, phone) | — |
+| Equipment list | Table, search, category + status filter, Add item | Overdue / Reserved tabs, next reservation column, QR stickers button |
+| Item detail | Fields, current borrower, loan history, edit / archive, Mark returned | Availability calendar, next reservations, QR sticker card, extend loan |
+| Add item | Item details form (create + edit) | Photo, max loan length, borrow policy, QR sticker section, sticker preview |
+| Users | User list, pending invitations, current loans per user, open a user's loans | Overdue, upcoming, total loans, Start a loan for this user |
+| Item page (user) | Item info, Available / On loan, Borrow now | Arrived via scan, 2-week strip, return-by limit, Reserve for later |
+| My loans | Current loans with Return, History tab | Scan to return, Ask to extend, Reserved section, Requests tab |
+| Account settings | Name, time zone, promote / demote admins, transfer ownership, delete account | Plans and billing (X-43) |
+| Operator page | Operator sign-in with second factor, send sign-up invitations, list accounts, restore deleted accounts | Operator console (X-44) |
+| Dashboard | — | All (X5) |
+| Calendar timeline | — | All (X2) |
+| New loan (admin) | — | All (X2); v1 admins borrow via the user screens |
+| QR stickers | — | All (X3) |
+| Scan sticker | — | All (X3 / X4) |
+| Reserve dates | — | All (X2) |
+| Returns queue | — | All (X10) |
+| Checklist builder (admin) and step-by-step checklist (phone) | — | All (X8) |
 
 ## Suggested implementation plan
 
@@ -481,7 +482,7 @@ Due dates come before reservations because conflict checks need due dates; QR on
 | Where ownership is stored | Only in User.role = owner; one owner per account, enforced by a unique index | User, E-35 |
 | Deactivating a user with a current loan | Blocked for any current loan, active or awaiting check | E-02 |
 | Platform operator sign-in | Magic link plus TOTP second factor; platform operators created from configuration | E-38 |
-| Screens without wireframes | Listed as N1–N4; wireframes needed before build | Screen table |
+| Old wireframes | Dropped: they no longer match the spec; screens are listed by name only | Screen table |
 | Loan.created\_by in v1 | Always the borrower; admin-created loans come with X-05 | Loan |
 
 **Open questions**

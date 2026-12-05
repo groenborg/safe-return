@@ -121,3 +121,7 @@ _Avoid_: question flow, flow, form, survey, inspection
 ## Pick-up
 The moment a borrower physically takes an item and the loan becomes active, whether they borrow on the spot or collect a reservation. (Extra: not in v1.)
 _Avoid_: collection, handover, checkout
+
+## Wireframe
+A layout sketch of one screen, showing its content and controls but not its final look; names and numbers in it are sample data.
+_Avoid_: mockup, design, screen (for the sketch itself)
