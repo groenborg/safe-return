@@ -1,6 +1,6 @@
 # Glossary
 
-The project's agreed vocabulary. Each entry says what a thing *is*; words under _Avoid_ are rejected synonyms. No implementation details or spec here: see REQ_AND_SPEC.md.
+The project's agreed vocabulary. Each entry says what a thing *is*; words under _Avoid_ are rejected synonyms. No implementation details or spec here: see SPEC.md.
 
 ## Account
 One organisation's private space in Safe Return; every user, item and loan belongs to exactly one account.
@@ -15,7 +15,7 @@ The highest role in an account, above Admin: has every admin right plus transfer
 _Avoid_: account holder
 
 ## Admin
-A role that manages an account's items and users, and returns loans and approves returns on anyone's behalf; an admin can also borrow.
+A role that manages an account's items and users and returns loans on anyone's behalf (and, with return check, approves returns); an admin can also borrow.
 _Avoid_: equipment manager, manager, administrator
 
 ## User
@@ -27,7 +27,7 @@ The basic role: a user who can browse, borrow and return their own loans, but no
 _Avoid_: user (as a role name), borrower (as a role name), regular user
 
 ## Invitation
-An emailed, single-use link that lets someone join an existing account as an admin or a member.
+An emailed, single-use link that lets someone join an existing account as an admin or a member; they become a user only when they accept it.
 _Avoid_: invite (as a noun), invite link
 
 ## Sign-up invitation
@@ -55,11 +55,11 @@ To start a loan: a user takes an available item.
 _Avoid_: lend, check out, take out
 
 ## Return
-To hand an item back and end a loan. For an item with return check on, the loan only ends once an admin approves the return.
+To hand an item back and end a loan. With return check (Extra), the loan only ends once an admin approves the return.
 _Avoid_: deposit, check in, hand in
 
 ## Current loan
-A loan that hasn't ended yet: either active or awaiting check. An item has at most one current loan.
+A loan that hasn't ended yet. In v1 every current loan is active; with return check (Extra) it can also be awaiting check. An item has at most one current loan.
 _Avoid_: open loan, ongoing loan
 
 ## Active loan
@@ -71,19 +71,19 @@ The user a loan belongs to. Any user can be a borrower, whatever their role.
 _Avoid_: holder, current holder, held by, lender
 
 ## Item status
-Where an item stands right now, worked out from its current loan: **Available** (no current loan), **On loan** (active loan) or **Awaiting check** (handed back, not yet approved). Archived items have no status.
+Where an item stands right now, worked out from its current loan: **Available** (no current loan), **On loan** (active loan) or **Awaiting check** (handed back, not yet approved; Extra). Archived items have no status.
 _Avoid_: derived status, state, availability
 
 ## Return check
-A per-item setting: when it's on, a return only ends the loan once an admin approves it.
+A per-item setting: when it's on, a return only ends the loan once an admin approves it. (Extra: not in v1.)
 _Avoid_: return verification, inspection
 
 ## Approve (a return)
-An admin accepting a returned item as back, which ends the loan.
+An admin accepting a returned item as back, which ends the loan. (Extra: not in v1.)
 _Avoid_: confirm, verify, check off, sign off
 
 ## Returns queue
-The list of returns waiting for an admin to approve them.
+The list of returns waiting for an admin to approve them. (Extra: not in v1.)
 _Avoid_: confirm queue, check queue, approval queue
 
 ## My loans
