@@ -154,7 +154,8 @@ v1 supports many accounts from day one: accounts are created by the platform ope
 - **E-37 Invitation links.** Invitations and sign-up invitations are single-use and expire after 7 days. An invitation is pending until it is accepted, revoked or expired. An admin can resend or revoke a pending invitation to their account; sign-up invitations are sent by the system when the platform operator creates an account, and resent only from the CLI (E-31, E-38).
   - Revoke sets `revoked_at` and `revoked_by`; the link stops working at once and the invitation leaves Pending invitations (E-01). The row is kept for the audit trail.
   - Resend emails a new link with a fresh 7-day expiry; the earlier link stops working.
-  - Accept: opening a revoked, expired, used or replaced link shows that the invitation is no longer valid and to ask an admin for a new one.
+  - Accept: opening a revoked, expired, used or replaced invitation link shows that the invitation is no longer valid and to ask an admin for a new one.
+  - Accept: opening an expired, used or replaced sign-up invitation link shows only that the link is no longer valid, with no actions; the message is the same whether or not the unconfirmed account has been purged.
 - **E-38 Platform operator CLI.** The platform operator works only through a command-line tool run with access to the server. It has two commands: create an account for an email, which sends its sign-up invitation (E-31), and restore a deleted account within its 30 days (E-36). There is no operator page, app or sign-in, in v1 or later.
   - Accept: no web page or endpoint offers operator functions.
   - Accept: creating an account from the CLI creates an unconfirmed account and a sign-up invitation with no `invited_by`; accepting it creates the owner and confirms the account.
@@ -164,6 +165,7 @@ v1 supports many accounts from day one: accounts are created by the platform ope
 These apply to every v1 feature and should be in place before the first release.
 
 - **E-20 Authentication.** Users join by accepting an invitation (E-02), then sign in with a magic link sent to their email (no passwords). Every page except sign-in and invitation acceptance requires a session. Platform operators have no sign-in; they use the CLI (E-38).
+  - Accept: opening an expired or used sign-in link shows that the link has expired, with a link back to sign-in to request a new one; the app does not resend on its own.
 - **E-21 Authorisation.** Role checks are enforced on the server, not only hidden in the UI; a user calling an admin endpoint gets 403.
 - **E-22 Concurrency.** Borrow uses a transaction or unique constraint (one current loan per item\_id, i.e. a partial unique index on loans where status is active or awaiting\_check) so double-borrowing is impossible.
 - **E-23 Audit trail.** Every create, update, archive, borrow and return records who did it and when; visible on item detail and in loan history.
@@ -271,7 +273,7 @@ Nine screens are needed for v1, most with Extra parts added later; the rest are 
 
 | Screen | v1 scope (Essential) | Deferred (Extra) |
 | --- | --- | --- |
-| Sign in and sign-up | Magic-link sign-in; accept an invitation (name, phone); accept a sign-up invitation to confirm the account (organisation name, name, phone) | — |
+| Sign in and sign-up | Magic-link sign-in; accept an invitation (name, phone); accept a sign-up invitation to confirm the account (organisation name, name, phone); dead-link pages for invitations, sign-in links and sign-up invitations | — |
 | Equipment list | Table, search, category + status filter, Add item | Overdue / Reserved tabs, next reservation column, QR stickers button |
 | Item detail | Fields, current borrower, loan history, edit / archive, Mark returned | Availability calendar, next reservations, QR sticker card, extend loan |
 | Add item | Item details form (create + edit) | Photo, max loan length, borrow policy, QR sticker section, sticker preview |
@@ -304,7 +306,7 @@ Due dates come before reservations because conflict checks need due dates; QR on
 4. Admin users: list with pending invitations, user detail with current loans and loan history, invite / edit / deactivate / reactivate.
 5. Borrowing screens: browse, item page, borrow, My loans, return, History tab.
 6. Audit events and loan history views.
-7. Account features: platform operator CLI (create account, restore account), admin management, ownership transfer, account deletion (E-31–E-38). Tests: role access, cross-account isolation, double-borrow race, archive with a current loan, return by admin, owner deactivation blocked, deactivation with a current loan blocked, a second owner rejected, CLI creates an unconfirmed account and accepting its sign-up invitation creates the owner and confirms it, an unconfirmed account is purged once its sign-up invitation expires, creating an account again for the same email resends, CLI restore within 30 days, an audit event for every create, update, archive, borrow and return, a loan whose account differs from its item's rejected.
+7. Account features: platform operator CLI (create account, restore account), admin management, ownership transfer, account deletion (E-31–E-38). Tests: role access, cross-account isolation, double-borrow race, archive with a current loan, return by admin, owner deactivation blocked, deactivation with a current loan blocked, a second owner rejected, CLI creates an unconfirmed account and accepting its sign-up invitation creates the owner and confirms it, an unconfirmed account is purged once its sign-up invitation expires, creating an account again for the same email resends, a dead invitation, sign-in or sign-up link each shows its own message, CLI restore within 30 days, an audit event for every create, update, archive, borrow and return, a loan whose account differs from its item's rejected.
 
 **Decisions (5 Dec 2026)**
 
@@ -327,6 +329,7 @@ Due dates come before reservations because conflict checks need due dates; QR on
 | Invitation and sign-up invitation expiry | 7 days, single-use; admin can resend or revoke | E-37 |
 | Revoking an invitation | Sets revoked_at and revoked_by; the row is kept | E-37, data-model.dbml |
 | Resending an invitation | New link and a fresh 7-day expiry on the same invitation; the old link stops working | E-37 |
+| Dead links | Invitation: ask an admin for a new one. Sign-in: link back to sign-in to request a new one (no one-tap resend). Sign-up invitation: dead end, no actions, same message whether or not the account was purged | E-20, E-37 |
 | Loan state while awaiting check | Loan stays current (status awaiting\_check, `returned_at` null) and the item stays occupied until an admin approves | X-45, X-46, E-22 |
 | Archiving an item awaiting check | Blocked; admin approves the return first | X-48 |
 | Deactivated users | Reversible; an admin can reactivate them | E-02 |
