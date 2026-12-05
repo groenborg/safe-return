@@ -2,7 +2,7 @@
 
 Status: implementation runbook for the [initialization plan](INITIALIZATION_PLAN.md). Referenced scripts, environment validation, Dockerfile, and Blueprint are planned deliverables and do not exist yet. No service has been provisioned by this document.
 
-Prepared 5 December 2026. Use [ARCHITECTURE.md](../ARCHITECTURE.md) for approved vendor choices and data-location decisions. All domains below are placeholders.
+Prepared 5 December 2026. Use [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) for approved vendor choices and data-location decisions. All domains below are placeholders.
 
 ## 1. Prerequisites and decisions
 

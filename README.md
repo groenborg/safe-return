@@ -1,12 +1,14 @@
 # Safe Return
 
-Equipment borrowing and returns for organizations. The repository currently contains the product specification, data model, architecture, and project initialization documentation.
+Equipment borrowing and returns for organizations. This repository will contain the full codebase alongside its product, design, architecture, and development documentation.
 
-- [Project initialization plan](docs/INITIALIZATION_PLAN.md): monorepo structure, dependencies, implementation milestones, and acceptance checks.
-- [Service setup guide](docs/SERVICE_SETUP.md): local development, Neon, Resend, Render, DNS, GitHub CI, and operating procedures.
-- [Technical architecture](ARCHITECTURE.md)
-- [Product specification](SPEC.md)
-- [Glossary](GLOSSARY.md)
-- [Database model](data-model.dbml)
+| Area | Purpose and starting points |
+| --- | --- |
+| [Product](docs/product/) | What the product does: [specification](docs/product/SPEC.md) and [glossary](docs/product/GLOSSARY.md). |
+| [Design](docs/design/) | How it looks and how people interact with it: [wireframes](docs/design/wireframes/README.md), with room for visual identity, high-fidelity designs, and design specifications. |
+| [Architecture](docs/architecture/) | How the system is structured: [technical architecture](docs/architecture/ARCHITECTURE.md) and [conceptual database model](docs/architecture/data-model.dbml). |
+| [Development](docs/development/) | How to build and operate it: [initialization plan](docs/development/INITIALIZATION_PLAN.md) and [service setup and operations](docs/development/SERVICE_SETUP.md). |
+
+During initialization, application code will go in `apps/{web,api,cli}/`, reusable packages in `packages/{db,shared}/`, and integration and end-to-end tests in `tests/`. Unit tests will live alongside their code. Executable database schema and migrations will belong in `packages/db/`; workspace and deployment configuration will live at the repository root.
 
 Application packages and setup scripts have not been implemented yet. Commands in the initialization documents describe the intended setup once those milestones are completed.

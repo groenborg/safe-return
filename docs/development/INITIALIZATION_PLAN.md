@@ -2,7 +2,7 @@
 
 Status: proposed implementation plan; no application scaffold, dependencies, or services have been installed by this document.
 
-Prepared 5 December 2026 from [ARCHITECTURE.md](../ARCHITECTURE.md), [SPEC.md](../SPEC.md), and [data-model.dbml](../data-model.dbml). Follow [SERVICE_SETUP.md](SERVICE_SETUP.md) for external accounts, secrets, and deployment. The architecture remains the source of technology decisions; proposed clarifications below need to be recorded there when resolved.
+Prepared 5 December 2026 from [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [SPEC.md](../product/SPEC.md), and [data-model.dbml](../architecture/data-model.dbml). Follow [SERVICE_SETUP.md](SERVICE_SETUP.md) for external accounts, secrets, and deployment. The architecture remains the source of technology decisions; proposed clarifications below need to be recorded there when resolved.
 
 ## Outcome and scope
 
@@ -60,7 +60,13 @@ packages/
     src/{schemas,types}/
     package.json
 tests/{integration,e2e}/
-docs/{INITIALIZATION_PLAN,SERVICE_SETUP}.md
+docs/
+  product/{SPEC,GLOSSARY}.md
+  design/wireframes/              # future identity and high-fidelity design also live under design/
+  architecture/
+    ARCHITECTURE.md
+    data-model.dbml               # conceptual model; executable schema lives in packages/db
+  development/{INITIALIZATION_PLAN,SERVICE_SETUP}.md
 .github/workflows/ci.yml
 .github/dependabot.yml
 .env.example

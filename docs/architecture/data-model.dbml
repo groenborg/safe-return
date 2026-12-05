@@ -1,5 +1,5 @@
 // Safe Return data model
-// Requirements and business rules live in SPEC.md; vocabulary in GLOSSARY.md.
+// Requirements and business rules live in ../product/SPEC.md; vocabulary in ../product/GLOSSARY.md.
 // Release markers in notes: columns and enum values without a marker are Essential (v1);
 // "X (...)" marks an Extra, added with the epic named.
 

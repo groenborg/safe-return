@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sitemap and flows</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
+a{color:#1f1f1f}a:hover{color:#000}
+.col{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.hd{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding-bottom:8px;border-bottom:2px solid #222}
+.sc{border:1.5px solid #9a9a9a;border-radius:8px;padding:10px 12px;background:#fff;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.sc b{font-weight:600}
+.st{font-size:12px;color:#5c5c5c;line-height:1.45}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px;align-self:flex-start}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px;align-self:flex-start}
+.sc.n{border-style:dashed;border-color:#c2410c}
+</style>
+</helmet>
+<div style="width:1600px;height:1000px;box-sizing:border-box;padding:56px;display:flex;flex-direction:column;gap:28px;background:#fafafa">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+<div>
+<h1 style="margin:0;font-size:40px;font-weight:700">Safe Return v1 — sitemap &amp; user flows</h1>
+<p style="margin:8px 0 0;font-size:16px;color:#5c5c5c">Essential scope only. Every screen lists the requirements it covers. Dashed boxes are flows the spec implies but doesn't describe; I've mapped them.</p>
+</div>
+<div style="display:flex;gap:12px;align-items:center;font-size:13px">
+<span class="tag">E-xx</span><span>requirement</span>
+<span class="new">NEW</span><span>not in spec yet</span>
+</div>
+</div>
+<div style="display:flex;gap:24px;flex:1">
+<div class="col">
+<div class="hd">Signed out</div>
+<div class="sc"><b>Sign in</b><span class="st">Email → "Check your email" → magic link opens app</span><span class="tag">E-20</span></div>
+<div class="sc"><b>Accept invitation</b><span class="st">Link → name + phone → signed in → Browse</span><span class="tag">E-02 E-37</span></div>
+<div class="sc"><b>Accept sign-up invitation</b><span class="st">CLI creates unconfirmed account → link → organisation, name, phone → account confirmed, you're owner → empty Equipment</span><span class="tag">E-31 E-38</span></div>
+<div class="sc"><b>Dead links</b><span class="st">Invitation → "Ask an admin" · Sign-in → back to sign-in for a new link · Sign-up → dead end, no actions</span><span class="tag">E-37</span></div>
+<div class="sc n"><span class="new">NEW</span><b>Deactivated / deleted account at sign-in</b><span class="st">What does the person see?</span></div>
+</div>
+<div class="col">
+<div class="hd">Every user (member+)</div>
+<div class="sc"><b>Browse</b><span class="st">Search, category filter → item page</span><span class="tag">E-12</span></div>
+<div class="sc"><b>Item page → Borrow</b><span class="st">Borrow → confirmation (where to return). Race → "Just borrowed by someone else"</span><span class="tag">E-13 E-14 E-15</span></div>
+<div class="sc"><b>My loans</b><span class="st">Current · History tabs. Return → confirm + optional note → History</span><span class="tag">E-16 E-17 E-18</span></div>
+<div class="sc n"><span class="new">NEW</span><b>Profile &amp; sign out</b><span class="st">Edit own name / phone? Sign out. Not in spec.</span></div>
+<div class="sc n"><span class="new">NEW</span><b>Empty states</b><span class="st">No items yet · no loans yet · no search results</span></div>
+</div>
+<div class="col">
+<div class="hd">Admin (+ owner)</div>
+<div class="sc"><b>Equipment list</b><span class="st">Search, category + status filter, Add item → form</span><span class="tag">E-05 E-07 E-08</span></div>
+<div class="sc"><b>Item detail</b><span class="st">Fields, borrower → user, loan history, audit, Edit, Archive, Mark returned</span><span class="tag">E-06 E-09–E-11 E-23</span></div>
+<div class="sc"><b>Users</b><span class="st">Pending invitations (Resend, Revoke) · user list → user detail · Invite</span><span class="tag">E-01 E-02 E-37</span></div>
+<div class="sc"><b>User detail</b><span class="st">Current loans (Mark returned), loan history, Edit, Deactivate / Reactivate, role</span><span class="tag">E-03 E-04 E-06 E-34</span></div>
+<div class="sc n"><span class="new">NEW</span><b>Archived items</b><span class="st">No way back in spec. Unarchive? View archived?</span></div>
+</div>
+<div class="col">
+<div class="hd">Account settings</div>
+<div class="sc"><b>General</b><span class="st">Account name, time zone (admin+)</span><span class="tag">E-34 E-28</span></div>
+<div class="sc"><b>Admins</b><span class="st">Promote / demote. Owner can't be demoted</span><span class="tag">E-34 E-02</span></div>
+<div class="sc"><b>Transfer ownership</b><span class="st">Owner only → pick admin → confirm → you become admin</span><span class="tag">E-35</span></div>
+<div class="sc"><b>Delete account</b><span class="st">Owner only → type account name → everyone signed out</span><span class="tag">E-36</span></div>
+<div class="sc n"><span class="new">NEW</span><b>Promote / demote: where?</b><span class="st">Drawn on User detail and in Settings › Admins. Pick one?</span></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Dec 5, 2026 · @Simon Grønborg Olsen
 
-This document describes how Safe Return v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [SPEC.md](SPEC.md) hold. Behaviour and vocabulary live in SPEC.md and [GLOSSARY.md](GLOSSARY.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
+This document describes how Safe Return v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [SPEC.md](../product/SPEC.md) hold. Behaviour and vocabulary live in SPEC.md and [GLOSSARY.md](../product/GLOSSARY.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
 
 ## Summary
 
@@ -75,7 +75,7 @@ Backend modules inside `apps/api` follow the spec's areas: `auth`, `accounts`, `
 | Jobs | pg-boss | Durable queue and cron schedules in the same database; a job for one of our own changes (an invitation, a new account) is enqueued in the same transaction as the change, through pg-boss's `db` option, so no such email is lost or sent for a rolled-back change. Magic-link emails are enqueued from Better Auth's callback on a separate connection, best effort. Delivery is at-least-once. No Redis. | Inline sends + host cron: lost emails, no retries. Inngest / Trigger.dev: another vendor. |
 | Hosting | Render web service, Frankfurt | One service serves PWA and API from one origin, so the session cookie is first-party and there is no CORS. Shell access runs the CLI. | Fly.io (more ops), Vercel / Cloudflare (no long-running worker, CLI needs another home). |
 | Email | Resend | Simple API, React Email templates, own domain with SPF, DKIM and DMARC. | Mailgun EU, Lettermint: EU data storage, less convenient. |
-| Runtime and tooling | Node 26 LTS; `pg` driver; ESLint, Prettier, Vitest, Playwright | Versions pinned in the repo, the same locally, in CI and in the Docker image. Details in [docs/INITIALIZATION_PLAN.md](docs/INITIALIZATION_PLAN.md). | — |
+| Runtime and tooling | Node 26 LTS; `pg` driver; ESLint, Prettier, Vitest, Playwright | Versions pinned in the repo, the same locally, in CI and in the Docker image. Details in [initialization plan](../development/INITIALIZATION_PLAN.md). | — |
 | Observability | Render logs (structured JSON via `pino`) + Render health check on `/api/health` | Enough for v1 at this size. | Sentry, OpenTelemetry: deferred (see open questions). |
 | CI/CD | GitHub Actions + Render auto-deploy | CI: format check, lint, typecheck, unit and integration tests, production build, browser tests. Render deploys `main` to production. | Staging environment and manual promotion: deferred. |
 

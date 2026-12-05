@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile my loans and return</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
+a{color:#1f1f1f}a:hover{color:#000}
+.cap{display:flex;flex-direction:column;gap:6px;width:360px}
+.cap h2{margin:0;font-size:16px;font-weight:700}
+.ph{width:360px;height:740px;border:2px solid #222;border-radius:28px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;position:relative}
+.bar{height:56px;border-bottom:1.5px solid #ddd;display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:700;font-size:17px;flex-shrink:0}
+.tabs{height:64px;border-top:1.5px solid #ddd;display:flex;flex-shrink:0;margin-top:auto;background:#fff}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;text-decoration:none;color:#5c5c5c}
+.tabs a.on{color:#1f1f1f;font-weight:700}
+.ico{width:22px;height:22px;border:1.8px solid currentColor;border-radius:6px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 15px Inter,sans-serif;color:#1f1f1f;text-decoration:none}
+.btn.p{background:#222;color:#fff}
+.seg{display:flex;margin:12px 16px;border:1.5px solid #222;border-radius:8px;overflow:hidden}
+.seg a{flex:1;text-align:center;padding:10px;font-size:14px;font-weight:600;text-decoration:none}
+.seg a.on{background:#222;color:#fff}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px}
+.mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
+.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
+.card{margin:0 16px 12px;border:1.5px solid #9a9a9a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid #eee;font-size:14px}
+</style>
+</helmet>
+<div style="width:1640px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>1 · My loans · Current</h2><span class="tag">E-16</span></div>
+<p class="mut">Current loans with Return on each.</p>
+<div class="ph">
+<div class="bar">My loans</div>
+<div class="seg" role="tablist"><a class="on" href="#" role="tab" aria-selected="true">Current (2)</a><a href="#" role="tab">History</a></div>
+<div class="card"><div style="display:flex;gap:12px"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1"><div style="font-weight:600">Sony A7 III</div><div class="mut" style="font-size:13px">CAM-004 · Borrowed 5 Dec 2026</div><div class="mut" style="font-size:13px">Return to Cabinet B, shelf 2</div></div></div><button class="btn" type="button">Return</button></div>
+<div class="card"><div style="display:flex;gap:12px"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1"><div style="font-weight:600">Zoom H6 recorder</div><div class="mut" style="font-size:13px">AUD-011 · Borrowed 2 Dec 2026</div><div class="mut" style="font-size:13px">Return to Cabinet A, shelf 1</div></div></div><button class="btn" type="button">Return</button></div>
+<div style="padding:4px 16px"><p class="mut" style="font-size:12px">Empty: "Nothing borrowed right now." + Browse equipment</p></div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>2 · Confirm return</h2><span class="tag">E-17</span></div>
+<p class="mut">Bottom sheet. Optional note goes to admin on the loan.</p>
+<div class="ph" style="background:#cfcfcf">
+<div style="flex:1"></div>
+<div role="dialog" aria-labelledby="rt" style="background:#fff;border-radius:20px 20px 0 0;padding:20px 16px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="width:40px;height:4px;background:#bbb;border-radius:2px;align-self:center"></div>
+<h1 id="rt" style="margin:0;font-size:22px">Return Sony A7 III?</h1>
+<p class="mut">Put it back at <strong style="color:#1f1f1f">Cabinet B, shelf 2</strong>, then confirm.</p>
+<div><label for="note" style="font-size:13px;font-weight:600;display:block;margin-bottom:6px">Any problems? (optional)</label>
+<textarea id="note" rows="3" style="width:100%;box-sizing:border-box;border:1.5px solid #9a9a9a;border-radius:8px;padding:10px;font:15px Inter,sans-serif">Lens cap missing</textarea></div>
+<button class="btn p" type="button">Confirm return</button>
+<button class="btn" type="button" style="border-color:transparent">Cancel</button>
+</div>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>3 · History</h2><span class="tag">E-17</span><span class="tag">E-18</span></div>
+<p class="mut">Toast after return; loan moves here, newest first.</p>
+<div class="ph">
+<div class="bar">My loans</div>
+<div class="seg" role="tablist"><a href="#" role="tab">Current (1)</a><a class="on" href="#" role="tab" aria-selected="true">History</a></div>
+<div role="status" style="margin:0 16px 8px;background:#222;color:#fff;border-radius:8px;padding:12px;font-size:14px">Returned Sony A7 III. Thanks!</div>
+<div class="hrow"><div><div style="font-weight:600">Sony A7 III</div><div class="mut" style="font-size:13px">CAM-004 · Note: Lens cap missing</div></div><div class="mut" style="font-size:13px;text-align:right">5 Dec → 5 Dec</div></div>
+<div class="hrow"><div><div style="font-weight:600">Rode NTG3</div><div class="mut" style="font-size:13px">AUD-002</div></div><div class="mut" style="font-size:13px;text-align:right">18 Nov → 22 Nov</div></div>
+<div class="hrow"><div><div style="font-weight:600">Aputure 120d</div><div class="mut" style="font-size:13px">LGT-007</div></div><div class="mut" style="font-size:13px;text-align:right">2 Nov → 4 Nov</div></div>
+<div class="hrow"><div><div style="font-weight:600">Old tripod <span class="mut" style="font-size:12px">(archived)</span></div><div class="mut" style="font-size:13px">TRI-001</div></div><div class="mut" style="font-size:13px;text-align:right">12 Oct → 13 Oct</div></div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>4 · Me</h2><span class="new">NEW</span></div>
+<p class="mut">Not in spec. Profile, account, sign out; admins jump to admin screens.</p>
+<div class="ph">
+<div class="bar">Me</div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div style="display:flex;gap:12px;align-items:center"><div class="img" style="width:56px;height:56px;border-radius:50%">AH</div><div><div style="font-weight:700;font-size:17px">Anna Holm</div><div class="mut" style="font-size:13px">Member · Studio Nord</div></div></div>
+<div style="border-top:1px solid #eee">
+<div class="hrow" style="padding:12px 0"><span class="mut">Email</span><span>anna@studio.dk</span></div>
+<div class="hrow" style="padding:12px 0"><span class="mut">Phone</span><span>+45 20 30 40 50</span></div>
+</div>
+<a class="btn" href="#">Edit name &amp; phone</a>
+<div style="border:1.5px dashed #c2410c;border-radius:8px;padding:10px"><p class="mut" style="font-size:13px">Admins also see: <strong style="color:#1f1f1f">Manage equipment · Users · Settings</strong> (links to desktop-first screens)</p></div>
+<a class="btn" href="#" style="margin-top:auto">Sign out</a>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a class="on" href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1640,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

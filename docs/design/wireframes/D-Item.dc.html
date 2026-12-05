@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Item detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
+a{color:#1f1f1f}a:hover{color:#000}
+.side{flex:1 1 232px;background:#fff;border-right:1.5px solid #ddd;padding:24px 16px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+.side a{display:block;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:14px}
+.side a.on{background:#222;color:#fff;font-weight:600}
+.sl{font-size:11px;font-weight:700;letter-spacing:.06em;color:#5c5c5c;padding:16px 12px 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 14px Inter,sans-serif;color:#1f1f1f;text-decoration:none;white-space:nowrap}
+.btn.p{background:#222;color:#fff}
+.in{height:40px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:14px Inter,sans-serif;box-sizing:border-box;background:#fff}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px}
+.mut{color:#5c5c5c}
+.badge{font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.badge.off{border-style:dashed;color:#5c5c5c;border-color:#767676}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th{text-align:left;font-size:12px;font-weight:700;color:#444;padding:12px 16px;border-bottom:2px solid #222;white-space:nowrap}
+td{padding:14px 16px;border-bottom:1px solid #e5e5e5}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:1000px;background:#fafafa">
+<nav class="side" aria-label="Main">
+<div style="font-weight:700;font-size:17px;padding:0 12px">Safe Return</div>
+<div class="mut" style="font-size:13px;padding:2px 12px 8px">Studio Nord</div>
+<div class="sl">MANAGE</div>
+<a class="on" href="D-Equipment.dc.html">Equipment</a><a href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
+<div class="sl">BORROW</div>
+<a href="D-Borrow.dc.html">Browse</a><a href="D-Borrow.dc.html">My loans</a>
+<div style="margin-top:auto;border-top:1px solid #e5e5e5;padding-top:12px"><div style="font-size:14px;font-weight:600;padding:0 12px">Mette Lund</div><div class="mut" style="font-size:12px;padding:0 12px">Owner</div><a href="#">Sign out</a></div>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box">
+<a href="D-Equipment.dc.html" style="font-size:14px">← Equipment</a>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h1 style="margin:0;font-size:28px">Sony A7 III</h1><span class="badge off">On loan</span><span class="tag">E-09</span></div>
+<span class="mut" style="font-size:14px">CAM-004 · Camera</span>
+</div>
+<div style="display:flex;gap:8px"><a class="btn" href="D-ItemForm.dc.html">Edit</a><a class="btn" href="D-Dialogs.dc.html">Archive</a></div>
+</div>
+<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+<div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section style="background:#fff;border:1.5px solid #ddd;border-radius:8px;padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;font-size:14px">
+<div><div class="mut" style="font-size:12px;font-weight:600">Name</div>Sony A7 III</div>
+<div><div class="mut" style="font-size:12px;font-weight:600">Asset tag</div>CAM-004</div>
+<div><div class="mut" style="font-size:12px;font-weight:600">Category</div>Camera</div>
+<div><div class="mut" style="font-size:12px;font-weight:600">Storage location</div>Cabinet B, shelf 2</div>
+<div style="grid-column:span 2"><div class="mut" style="font-size:12px;font-weight:600">Description</div>Body, 28–70 mm lens, 2 batteries, charger, 64 GB SD card.</div>
+</section>
+<section style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">Loan history</h2><span class="tag">E-09</span></div>
+<div style="overflow-x:auto;border:1.5px solid #ddd;border-radius:8px">
+<table>
+<thead><tr><th>Borrower</th><th>Borrowed</th><th>Returned</th><th>Returned by</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><a href="D-User.dc.html">Jonas Berg</a></td><td>20 Nov 2026</td><td>24 Nov 2026</td><td>Jonas Berg</td><td>Lens cap missing</td></tr>
+<tr><td><a href="D-User.dc.html">Sara Iversen</a></td><td>3 Nov 2026</td><td>6 Nov 2026</td><td>Mette Lund (admin)</td><td class="mut">—</td></tr>
+<tr><td><a href="D-User.dc.html">Anna Holm</a></td><td>14 Oct 2026</td><td>15 Oct 2026</td><td>Anna Holm</td><td class="mut">—</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<section style="background:#fff;border:2px solid #222;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:16px">Current loan</h2><span class="tag">E-05</span><span class="tag">E-06</span></div>
+<div style="font-size:14px"><span class="mut">Borrower</span><br><a href="D-User.dc.html" style="font-weight:600;font-size:16px">Anna Holm</a></div>
+<div style="font-size:14px"><span class="mut">Since</span><br>5 Dec 2026, 14:32</div>
+<a class="btn" href="D-Dialogs.dc.html">Mark returned</a>
+<p class="mut" style="font-size:12px;margin:0">When available: "No current loan".</p>
+</section>
+<section style="background:#fff;border:1.5px solid #ddd;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:10px;font-size:13px">
+<div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:16px">Audit trail</h2><span class="tag">E-23</span></div>
+<div><strong>Anna Holm</strong> borrowed · <span class="mut">5 Dec 14:32</span></div>
+<div><strong>Jonas Berg</strong> returned · <span class="mut">24 Nov 09:10</span></div>
+<div><strong>Mette Lund</strong> edited storage location · <span class="mut">21 Nov 16:02</span></div>
+<div><strong>Jonas Berg</strong> borrowed · <span class="mut">20 Nov 11:45</span></div>
+<div><strong>Mette Lund</strong> created item · <span class="mut">1 Oct 10:00</span></div>
+<a href="#" style="font-size:13px">Show all</a>
+<p class="mut" style="margin:0"><span class="new">NEW</span> Edits show which field changed. Old → new values too?</p>
+</section>
+</aside>
+</div>
+</main>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile browse and borrow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
+a{color:#1f1f1f}a:hover{color:#000}
+.cap{display:flex;flex-direction:column;gap:6px;width:360px}
+.cap h2{margin:0;font-size:16px;font-weight:700}
+.ph{width:360px;height:740px;border:2px solid #222;border-radius:28px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.bar{height:56px;border-bottom:1.5px solid #ddd;display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:700;font-size:17px;flex-shrink:0}
+.tabs{height:64px;border-top:1.5px solid #ddd;display:flex;flex-shrink:0;margin-top:auto}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;text-decoration:none;color:#5c5c5c}
+.tabs a.on{color:#1f1f1f;font-weight:700}
+.ico{width:22px;height:22px;border:1.8px solid currentColor;border-radius:6px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 15px Inter,sans-serif;color:#1f1f1f;text-decoration:none}
+.btn.p{background:#222;color:#fff}
+.btn[disabled]{border-color:#bbb;color:#767676;background:#f2f2f2}
+.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:15px Inter,sans-serif;box-sizing:border-box;width:100%}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px}
+.mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
+.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
+.badge{font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.badge.off{border-style:dashed;color:#5c5c5c;border-color:#767676}
+.row{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #eee;text-decoration:none;color:inherit}
+.chip{font-size:13px;border:1.5px solid #9a9a9a;border-radius:999px;padding:6px 12px;white-space:nowrap;background:#fff}
+.chip.on{background:#222;color:#fff;border-color:#222}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:10px 0;border-bottom:1px solid #eee}
+</style>
+</helmet>
+<div style="width:2040px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>1 · Browse</h2><span class="tag">E-12</span></div>
+<p class="mut">Landing page for members. On-loan items stay listed, no borrower name.</p>
+<div class="ph">
+<div class="bar">Equipment</div>
+<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #eee">
+<label for="s1" class="mut" style="font-size:12px">Search by name</label>
+<input id="s1" class="in" placeholder="Search equipment">
+<div style="display:flex;gap:8px;overflow:hidden"><span class="chip on">All</span><span class="chip">Camera</span><span class="chip">Audio</span><span class="chip">Lighting</span></div>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" checked> Only show available</label>
+</div>
+<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Sony A7 III</div><div class="mut" style="font-size:13px">Camera</div></div><span class="badge">Available</span></a>
+<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Zoom H6 recorder</div><div class="mut" style="font-size:13px">Audio</div></div><span class="badge">Available</span></a>
+<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Aputure 120d</div><div class="mut" style="font-size:13px">Lighting</div></div><span class="badge off">On loan</span></a>
+<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Rode NTG3</div><div class="mut" style="font-size:13px">Audio</div></div><span class="badge">Available</span></a>
+<div style="padding:8px 16px"><span class="new">NEW</span> <span class="mut" style="font-size:12px">"Only available" toggle + category chips: spec has search only</span></div>
+<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>2 · Item page · available</h2><span class="tag">E-13</span></div>
+<p class="mut">One tap. No due date in v1.</p>
+<div class="ph">
+<div class="bar"><a href="#" aria-label="Back" style="text-decoration:none">←</a>Item</div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div class="img" style="height:180px">photo placeholder</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:22px">Sony A7 III</h1><span class="badge">Available</span></div>
+<div>
+<div class="kv"><span class="mut">Category</span><span>Camera</span></div>
+<div class="kv"><span class="mut">Asset tag</span><span>CAM-004</span></div>
+<div class="kv"><span class="mut">Kept at</span><span>Cabinet B, shelf 2</span></div>
+</div>
+<p class="mut" style="font-size:13px">Body, 28–70 mm lens, 2 batteries, charger, SD card.</p>
+<button class="btn p" type="button" style="margin-top:auto">Borrow</button>
+</div>
+<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>3 · Borrowed</h2><span class="tag">E-15</span></div>
+<p class="mut">Confirmation: item, date, where to return it.</p>
+<div class="ph">
+<div class="bar">Borrowed</div>
+<div style="padding:24px 16px;display:flex;flex-direction:column;gap:16px;flex:1">
+<div style="width:64px;height:64px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2"><path d="m5 12 5 5 9-10"></path></svg></div>
+<h1 style="margin:0;font-size:24px">You've borrowed Sony A7 III</h1>
+<div>
+<div class="kv"><span class="mut">Asset tag</span><span>CAM-004</span></div>
+<div class="kv"><span class="mut">Borrowed</span><span>5 Dec 2026, 14:32</span></div>
+</div>
+<div style="border:1.5px solid #222;border-radius:8px;padding:14px"><div style="font-size:13px;font-weight:600">Return it to</div><div style="font-size:18px;font-weight:700;margin-top:4px">Cabinet B, shelf 2</div></div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px"><a class="btn p" href="#">Go to My loans</a><a class="btn" href="#">Back to equipment</a></div>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>4 · Someone beat you</h2><span class="tag">E-14</span><span class="tag">E-22</span></div>
+<p class="mut">Race lost: page refreshes to On loan, message on top.</p>
+<div class="ph">
+<div class="bar"><a href="#" aria-label="Back" style="text-decoration:none">←</a>Item</div>
+<div role="alert" style="margin:12px 16px 0;border:2px solid #222;border-radius:8px;padding:12px;display:flex;gap:10px"><strong aria-hidden="true">!</strong><div><strong>Just borrowed by someone else</strong><p class="mut" style="font-size:13px">This item is no longer available.</p></div></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div class="img" style="height:140px">photo placeholder</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:22px">Sony A7 III</h1><span class="badge off">On loan</span></div>
+<div>
+<div class="kv"><span class="mut">Category</span><span>Camera</span></div>
+<div class="kv"><span class="mut">Asset tag</span><span>CAM-004</span></div>
+</div>
+<button class="btn" type="button" disabled style="margin-top:auto">Not available</button>
+<a class="btn" href="#" style="border-color:transparent">See other cameras</a>
+</div>
+<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center"><h2>5 · Item I'm borrowing</h2><span class="new">NEW</span></div>
+<p class="mut">Not in spec: opening an item you hold. Offer Return here?</p>
+<div class="ph">
+<div class="bar"><a href="#" aria-label="Back" style="text-decoration:none">←</a>Item</div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
+<div class="img" style="height:180px">photo placeholder</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:22px">Zoom H6 recorder</h1><span class="badge">You have this</span></div>
+<div>
+<div class="kv"><span class="mut">Asset tag</span><span>AUD-011</span></div>
+<div class="kv"><span class="mut">Borrowed</span><span>2 Dec 2026</span></div>
+<div class="kv"><span class="mut">Return to</span><span>Cabinet A, shelf 1</span></div>
+</div>
+<button class="btn p" type="button" style="margin-top:auto">Return</button>
+</div>
+<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2040,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ Run the stages in order, but the user may ask for just one.
 
 ## 0. Orient
 
-- Find the spec (e.g. SPEC.md, PRD.md, REQ_AND_SPEC.md, docs/spec.md) and any existing GLOSSARY.md. Read both in full.
+- Read `docs/product/SPEC.md` and `docs/product/GLOSSARY.md` in full. These paths are relative to the repository root.
 - Check `git status` so you know what is already uncommitted.
 - Give a short overview of the in-scope product (roles, data model, features, rules) if the user hasn't seen one this session.
 
@@ -24,7 +24,7 @@ Run the stages in order, but the user may ask for just one.
 
 ## 2. Build the glossary, one term at a time
 
-Format (GLOSSARY.md at repo root, created when the first term is agreed):
+Format (`docs/product/GLOSSARY.md`, created when the first term is agreed):
 
 ```
 # Glossary
@@ -41,7 +41,7 @@ Steps:
 1. Extract candidate terms from the spec. Count competing words with grep (e.g. item 105x vs equipment 41x) so each question is grounded.
 2. Send the user the full list grouped by area (people, core objects, lifecycle, records, Extras), flagging competing words, before asking anything.
 3. Ask **one term per AskUserQuestion call**, in dependency order (tenancy -> roles -> objects -> lifecycle -> states -> records -> Extras). Each question states: the term number (n/total), the usages found, a proposed definition and an _Avoid_ list. Options: accept, plus one or two real alternatives.
-4. Write each agreed term to GLOSSARY.md immediately, never in a batch at the end. If a later answer changes wording in earlier entries (e.g. confirm -> approve), update those entries too.
+4. Write each agreed term to `docs/product/GLOSSARY.md` immediately, never in a batch at the end. If a later answer changes wording in earlier entries (e.g. confirm -> approve), update those entries too.
 5. Rules learned from users:
    - Data model fields (asset tag, category, storage location) are not glossary terms. Skip them.
    - Concepts the product hasn't defined yet (e.g. role-based permissions) are dropped, not invented.

@@ -45,7 +45,7 @@ An account has three roles: **Owner**, **Admin** and **Member**. Everyone in an 
 
 ## Core data model
 
-The schema lives in [`data-model.dbml`](data-model.dbml): tables, columns, types, enums, relations, indexes, and which parts are Essential or Extra. This section keeps only the rules the schema relies on.
+The schema lives in [`data-model.dbml`](../architecture/data-model.dbml): tables, columns, types, enums, relations, indexes, and which parts are Essential or Extra. This section keeps only the rules the schema relies on.
 
 v1 needs nine tables: accounts, invitations, users, items and loans, plus sessions, verification tokens and auth identities for sign-in and audit events for the audit trail. Pick-up and return checklists (X8) add five more. A loan links one user to one item for a period; the item's status is worked out from whether it has a current loan.
 

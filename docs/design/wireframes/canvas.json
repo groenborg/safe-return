@@ -1,0 +1,23 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-05T18:58:00Z"},"title":"Safe Return — v1 Wireframes","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1600,"h":1000,"title":"Sitemap & flows (v1)"},
+"M-Auth.dc.html":{"x":0,"y":1400,"w":2840,"h":920,"title":"Mobile · Sign in & join"},
+"M-Borrow.dc.html":{"x":2920,"y":1400,"w":2040,"h":920,"title":"Mobile · Browse & borrow"},
+"M-Return.dc.html":{"x":5040,"y":1400,"w":1640,"h":920,"title":"Mobile · My loans & return"},
+"D-Equipment.dc.html":{"x":0,"y":2700,"w":1440,"h":1000,"title":"Desktop · Equipment list","expand":"fill"},
+"D-Item.dc.html":{"x":1520,"y":2700,"w":1440,"h":1000,"title":"Desktop · Item detail","expand":"fill"},
+"D-ItemForm.dc.html":{"x":3040,"y":2700,"w":1440,"h":1000,"title":"Desktop · Add / edit item","expand":"fill"},
+"D-Users.dc.html":{"x":4560,"y":2700,"w":1440,"h":1000,"title":"Desktop · Users & invitations","expand":"fill"},
+"D-User.dc.html":{"x":0,"y":3820,"w":1440,"h":1000,"title":"Desktop · User detail","expand":"fill"},
+"D-Settings.dc.html":{"x":1520,"y":3820,"w":1440,"h":1000,"title":"Desktop · Account settings","expand":"fill"},
+"D-Dialogs.dc.html":{"x":3040,"y":3820,"w":1440,"h":1000,"title":"Desktop · Confirm & blocked dialogs"},
+"D-Borrow.dc.html":{"x":4560,"y":3820,"w":1440,"h":1000,"title":"Desktop · Browse & My loans","expand":"fill"}
+},
+"order":["Main.dc.html","M-Auth.dc.html","M-Borrow.dc.html","M-Return.dc.html","D-Equipment.dc.html","D-Item.dc.html","D-ItemForm.dc.html","D-Users.dc.html","D-User.dc.html","D-Settings.dc.html","D-Dialogs.dc.html","D-Borrow.dc.html"],
+"notes":{
+"t1":{"x":0,"y":1100,"text":"Mobile — borrower flows (360 px, E-25)","kind":"title1","maxW":6680},
+"t2":{"x":0,"y":2400,"text":"Desktop — admin screens + borrowing on a wide screen","kind":"title1","maxW":6000},
+"p1":{"x":2340,"y":0,"w":520,"fill":"gray","size":"m","text":"Parked\n\nE-33 vs unconfirmed accounts: an admin in another account invites an email that only has an unconfirmed account (no user yet). Allowed? What happens to the unconfirmed account?"},
+"q1":{"x":1700,"y":0,"w":560,"fill":"orange","size":"m","text":"Open questions (see chat)\n\n1 Landing page per role?\n2 Profile / sign out: where?\n3 Category: free text or managed list?\n4 Unarchive or 'Show archived'?\n5 Deactivated users: same list or filter?\n6 Which user fields can admin edit (email?)\n7 Audit trail: own section or merged into loan history?\n8 Unknown email at sign-in: neutral message?\n9 My own loan on item page: show Return there?\n10 Invite several emails at once?"}
+},
+"designSystems":[]}

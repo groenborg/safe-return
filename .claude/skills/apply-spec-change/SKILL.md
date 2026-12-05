@@ -7,10 +7,10 @@ description: Use when the user changes or adds a product decision (scope, behavi
 
 The user makes a product decision ("move return check to Extra", "the operator only gets a CLI", "we need to revoke invitations"). Your job is to find everything it touches, settle the knock-on questions with the user, and update every project document in one consistent pass.
 
-The documents (repo root):
-- `SPEC.md`: requirements (E-xx Essential, X-xx Extra in epics), roles table, item-status rules, business rules, screen table, work breakdown and tests, Decisions table.
-- `data-model.dbml`: the schema (tables, columns, enums, FKs, indexes, TableGroups). The spec only keeps rules, not tables.
-- `GLOSSARY.md`: agreed vocabulary; words under _Avoid_ must not appear in the spec.
+The documents (paths relative to the repository root):
+- `docs/product/SPEC.md`: requirements (E-xx Essential, X-xx Extra in epics), roles table, item-status rules, business rules, screen table, work breakdown and tests, Decisions table.
+- `docs/architecture/data-model.dbml`: the schema (tables, columns, enums, FKs, indexes, TableGroups). The spec only keeps rules, not tables.
+- `docs/product/GLOSSARY.md`: agreed vocabulary; words under _Avoid_ must not appear in the spec.
 
 For the first-time review of a spec or for building the glossary, use `refine-spec-and-glossary` instead.
 
@@ -39,7 +39,7 @@ def apply(path, reps):
     open(path, 'w').write(s)
 ```
 
-For whole blocks (a table, a section), replace between a unique start and end marker. Never retype a file from tool output. Back up first (`cp SPEC.md ~/work/SPEC.bak`).
+For whole blocks (a table, a section), replace between a unique start and end marker. Never retype a file from tool output. Back up first (`cp docs/product/SPEC.md ~/work/SPEC.bak`).
 
 Conventions to keep:
 - **Ids are stable.** Never renumber. A moved requirement gets a new id in its new place with "(was E-29)"; a replaced one keeps its id with a new title (E-38 Operator sign-in -> E-38 Platform operator CLI). Removed Extras are deleted, not renumbered.
@@ -53,7 +53,7 @@ Conventions to keep:
 
 1. grep again for every old term and id; each remaining hit must be intentional (explain it).
 2. grep the spec for the glossary's _Avoid_ words introduced by your edits.
-3. If allowed, validate the DBML (`npx @dbml/cli dbml2sql data-model.dbml --postgres`); if you can't run it, say so and suggest the user does.
+3. If allowed, validate the DBML (`npx @dbml/cli dbml2sql docs/architecture/data-model.dbml --postgres`); if you can't run it, say so and suggest the user does.
 
 ## 5. Report
 
