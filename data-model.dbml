@@ -7,8 +7,12 @@ Project safe_return {
   database_type: 'PostgreSQL'
   Note: '''
   Account scoping: every table carries account_id, directly or through its parent
-  (loans via items, checklist tables via checklists), and every query is filtered
-  to the signed-in user's account on the server (E-32).
+  (checklist tables via checklists), and every query is filtered to the signed-in
+  user's account on the server (E-32), in code and by Postgres row-level security.
+  Exceptions: the sign-in tables (sessions, verification_tokens) are read before the
+  account is known, and audit_events has no account for sign-up invitations sent
+  from the CLI (see ARCHITECTURE.md).
+  pg-boss keeps its job queue in its own pgboss schema; it is not modelled here.
   Platform operators are not stored: they work through a CLI (E-38).
   All timestamps are stored in UTC and shown in the account's time zone (E-28).
   '''
@@ -98,11 +102,51 @@ Table users {
   phone text [not null, note: 'Entered when accepting the invitation']
   role user_role [not null, default: 'member', note: 'The only record of ownership']
   status user_status [not null, default: 'active', note: 'Created on invitation acceptance, so there is no invited status']
+  email_verified boolean [not null, default: true, note: 'Required by Better Auth; always true, since a user only exists after opening an emailed link']
   created_at timestamptz [not null]
+  updated_at timestamptz [not null, note: 'Required by Better Auth']
+
+  Indexes {
+    (id, account_id) [unique, note: 'Target of the composite foreign key from loans']
+  }
 
   Note: '''
   Exactly one owner per account, enforced by a partial unique index:
   CREATE UNIQUE INDEX one_owner_per_account ON users (account_id) WHERE role = 'owner';
+  Better Auth's user model is mapped onto this table, so there is one user record.
+  '''
+}
+
+Table sessions {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  token text [not null, unique, note: 'Opaque session token, sent in an HttpOnly cookie']
+  expires_at timestamptz [not null, note: '30-day sliding expiry']
+  ip_address text
+  user_agent text
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  Note: '''
+  Better Auth sign-in sessions (E-20). Checked on every request, with no cookie cache,
+  so deactivating a user (E-02) or deleting an account (E-36) takes effect at once;
+  both also delete the affected sessions.
+  Not account-scoped: read before the account is known.
+  '''
+}
+
+Table verification_tokens {
+  id uuid [pk]
+  identifier text [not null, note: 'What the token is for, e.g. the magic-link token']
+  value text [not null, note: 'Stored hashed']
+  expires_at timestamptz [not null, note: '15 minutes for a magic link']
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+
+  Note: '''
+  Better Auth one-time tokens for magic-link sign-in (E-20). Single-use.
+  Not account-scoped: read before the account is known.
+  Invitation links use invitations.token_hash, not this table.
   '''
 }
 
@@ -124,11 +168,13 @@ Table items {
 
   Indexes {
     (account_id, asset_tag) [unique]
+    (id, account_id) [unique, note: 'Target of the composite foreign key from loans']
   }
 }
 
 Table loans {
   id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id, note: "Copied from the item, so row-level security is a plain column check"]
   item_id uuid [not null, ref: > items.id]
   user_id uuid [not null, ref: > users.id, note: 'The borrower']
   status loan_status [not null, note: 'v1 uses active and returned']
@@ -144,7 +190,34 @@ Table loans {
   Note: '''
   At most one current loan per item (E-22), enforced by a partial unique index:
   CREATE UNIQUE INDEX one_current_loan_per_item ON loans (item_id) WHERE status IN ('active', 'awaiting_check');
-  The loan's account comes from its item.
+  account_id must match the item's and the borrower's account, enforced by composite foreign keys:
+  FOREIGN KEY (item_id, account_id) REFERENCES items (id, account_id)
+  FOREIGN KEY (user_id, account_id) REFERENCES users (id, account_id)
+  '''
+
+  Indexes {
+    (account_id, user_id) [note: "A user's current loans and loan history"]
+  }
+}
+
+Table audit_events {
+  id uuid [pk]
+  account_id uuid [ref: > accounts.id, note: 'Null only for sign-up invitations sent from the platform operator CLI (E-38)']
+  actor_user_id uuid [ref: > users.id, note: 'Who did it; null when done from the platform operator CLI']
+  action text [not null, note: 'e.g. item.created, item.updated, item.archived, loan.borrowed, loan.returned, user.invited, user.deactivated, ownership.transferred, account.restored']
+  entity_type text [not null, note: 'e.g. item, loan, user, invitation, account']
+  entity_id uuid [not null]
+  changes jsonb [note: 'Before and after values of the changed fields, for updates']
+  at timestamptz [not null]
+
+  Indexes {
+    (account_id, entity_type, entity_id, at) [note: 'Audit trail on item detail and loan history']
+  }
+
+  Note: '''
+  The audit trail (E-23). Append-only: written in the same transaction as the change;
+  the app may only insert and select, never update or delete. Rows are removed only
+  when the account is purged (E-36).
   '''
 }
 
@@ -222,8 +295,11 @@ TableGroup v1 {
   accounts
   invitations
   users
+  sessions
+  verification_tokens
   items
   loans
+  audit_events
 }
 
 TableGroup checklists_x8 {

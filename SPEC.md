@@ -47,9 +47,9 @@ An account has three roles: **Owner**, **Admin** and **Member**. Everyone in an 
 
 The schema lives in [`data-model.dbml`](data-model.dbml): tables, columns, types, enums, relations, indexes, and which parts are Essential or Extra. This section keeps only the rules the schema relies on.
 
-v1 needs five tables: accounts, invitations, users, items and loans. Pick-up and return checklists (X8) add five more. A loan links one user to one item for a period; the item's status is worked out from whether it has a current loan.
+v1 needs eight tables: accounts, invitations, users, items and loans, plus sessions and verification tokens for sign-in and audit events for the audit trail. Pick-up and return checklists (X8) add five more. A loan links one user to one item for a period; the item's status is worked out from whether it has a current loan.
 
-**Account scoping.** Every table carries `account_id`, directly or through its parent (loans via items, checklist tables via checklists), and every query is filtered to the signed-in user's account on the server. Platform operators are not stored: they work through the CLI (E-38), so the app has no operator records.
+**Account scoping.** Every table carries `account_id`, directly or through its parent (checklist tables via checklists), and every query is filtered to the signed-in user's account on the server, in code and by Postgres row-level security. Loans carry their item's `account_id`, enforced to match. The sign-in tables are the exception: they are read before the account is known. Platform operators are not stored: they work through the CLI (E-38), so the app has no operator records.
 
 **Item status**
 
@@ -163,6 +163,7 @@ These apply to every v1 feature and should be in place before the first release.
 - **E-21 Authorisation.** Role checks are enforced on the server, not only hidden in the UI; a user calling an admin endpoint gets 403.
 - **E-22 Concurrency.** Borrow uses a transaction or unique constraint (one current loan per item\_id, i.e. a partial unique index on loans where status is active or awaiting\_check) so double-borrowing is impossible.
 - **E-23 Audit trail.** Every create, update, archive, borrow and return records who did it and when; visible on item detail and in loan history.
+  - Stored as append-only audit events, written in the same transaction as the change and never edited (see `audit_events` in data-model.dbml).
 - **E-24 Validation.** Required fields and uniqueness checked on client and server, with plain-language errors.
 - **E-25 Responsive UI.** One responsive web app, installable as a PWA (manifest, icon, add to home screen) from v1. Admin screens work on desktop and tablet; user borrow / return screens work on a phone (min. 360 px wide).
 - **E-26 Accessibility.** WCAG 2.1 AA: keyboard reachable, labelled inputs, 4.5:1 text contrast, status never shown by colour alone.
@@ -293,13 +294,13 @@ Due dates come before reservations because conflict checks need due dates; QR on
 
 **v1 work breakdown (Phase 0–1)**
 
-1. Data model and migrations for Account, Invitation, User, Item, Loan, with account\_id scoping, the one-owner-per-account index and the one-current-loan-per-item constraint (active or awaiting\_check, ready for X10).
+1. Data model and migrations for Account, Invitation, User, Item, Loan, sessions, verification tokens and audit events, with account\_id scoping, row-level security, the one-owner-per-account index and the one-current-loan-per-item constraint (active or awaiting\_check, ready for X10).
 2. Auth (invitation acceptance with name and phone, magic-link sign-in, sessions) and role middleware.
 3. Admin equipment: list, detail, create / edit form, archive.
 4. Admin users: list with pending invitations, user detail with current loans and loan history, invite / edit / deactivate / reactivate.
 5. Borrowing screens: browse, item page, borrow, My loans, return, History tab.
-6. Audit fields and loan history views.
-7. Account features: platform operator CLI (send sign-up invitation, restore account), admin management, ownership transfer, account deletion (E-31–E-38). Tests: role access, cross-account isolation, double-borrow race, archive with a current loan, return by admin, owner deactivation blocked, deactivation with a current loan blocked, a second owner rejected, CLI sign-up invitation creates an account and owner, CLI restore within 30 days.
+6. Audit events and loan history views.
+7. Account features: platform operator CLI (send sign-up invitation, restore account), admin management, ownership transfer, account deletion (E-31–E-38). Tests: role access, cross-account isolation, double-borrow race, archive with a current loan, return by admin, owner deactivation blocked, deactivation with a current loan blocked, a second owner rejected, CLI sign-up invitation creates an account and owner, CLI restore within 30 days, an audit event for every create, update, archive, borrow and return, a loan whose account differs from its item's rejected.
 
 **Decisions (5 Dec 2026)**
 
@@ -337,6 +338,9 @@ Due dates come before reservations because conflict checks need due dates; QR on
 | Old wireframes | Dropped: they no longer match the spec; screens are listed by name only | Screen table |
 | Where the data model lives | data-model.dbml; the spec keeps only the rules (scoping, item status) | data-model.dbml |
 | Loan.created\_by in v1 | Always the borrower; admin-created loans come with X-05 | Loan |
+| Audit trail storage | Append-only audit\_events table, written in the same transaction as the change | E-23, data-model.dbml |
+| Sign-in storage | Sessions and magic-link tokens in our own Postgres (Better Auth); Better Auth's user is our users table | E-20, data-model.dbml |
+| Account on loans | Loans carry account\_id, copied from the item and enforced to match by composite foreign keys, for row-level security | E-32, data-model.dbml |
 
 **Open questions**
 
