@@ -6,13 +6,13 @@ Dec 3, 2026 · @Simon Grønborg Olsen
 
 Version 1 is a small web app where an admin manages equipment and sees who has what, and users borrow and return items themselves. Everything else in the wireframes (calendar, reservations, QR stickers, return check, pick-up and return checklists, dashboard, reminders, phone app) is an Extra, built on top of the v1 data model.
 
-**Accounts.** Each organisation that uses Safe Return has its own **Account**; every user, item and loan belongs to exactly one account and is never visible to another. The platform operator creates accounts by invitation; the person who accepts becomes the account's owner and invites their team. Expected size: 50–200 items and 20–100 users per account.
+**Accounts.** Each organisation that uses Safe Return has its own **Account**; every user, item and loan belongs to exactly one account and is never visible to another. The platform operator creates each account for an email address and the system sends a sign-up invitation to it; the person who accepts confirms the account, becomes its owner and invites their team. Expected size: 50–200 items and 20–100 users per account.
 
 **Problem.** Equipment is borrowed by many people, and there is no single place showing what exists, who has each item, and when it comes back.
 
 **How to read this spec**
 
-- **Essential (E)** = must ship in v1. Requirement ids `E-xx`. Scope: admin sees a user list and each user's current loans, invites and manages users, and can create, read, update and archive items; users can borrow and return an item; accounts are created by sign-up invitation, kept apart from each other and run by their owner; plus the cross-cutting requirements E-20–E-28.
+- **Essential (E)** = must ship in v1. Requirement ids `E-xx`. Scope: admin sees a user list and each user's current loans, invites and manages users, and can create, read, update and archive items; users can borrow and return an item; accounts are created by the platform operator and confirmed by sign-up invitation, kept apart from each other and run by their owner; plus the cross-cutting requirements E-20–E-28.
 - **Extra (X)** = later releases. Requirement ids `X-xx`, grouped into epics.
 - Each requirement has acceptance criteria written so a developer or tester can check it.
 - Names, dates and counts in the wireframes are sample data, not requirements.
@@ -21,7 +21,7 @@ Version 1 is a small web app where an admin manages equipment and sees who has w
 
 An account has three roles: **Owner**, **Admin** and **Member**. Everyone in an account is a **user**, whatever their role; owners and admins can also borrow, using the same screens as members.
 
-**Owner** is a role above Admin, one per account, with every admin right plus transferring ownership and deleting the account. **Platform operator** runs the platform, creates accounts by sending sign-up invitations from a command-line tool (E-31, E-38), and does not belong to any account, so it has no column below.
+**Owner** is a role above Admin, one per account, with every admin right plus transferring ownership and deleting the account. **Platform operator** runs the platform, creates accounts from a command-line tool (E-31, E-38), and does not belong to any account, so it has no column below.
 
 | Capability | Owner | Admin | Member | Release |
 | --- | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ An account has three roles: **Owner**, **Admin** and **Member**. Everyone in an 
 
 The schema lives in [`data-model.dbml`](data-model.dbml): tables, columns, types, enums, relations, indexes, and which parts are Essential or Extra. This section keeps only the rules the schema relies on.
 
-v1 needs eight tables: accounts, invitations, users, items and loans, plus sessions and verification tokens for sign-in and audit events for the audit trail. Pick-up and return checklists (X8) add five more. A loan links one user to one item for a period; the item's status is worked out from whether it has a current loan.
+v1 needs nine tables: accounts, invitations, users, items and loans, plus sessions, verification tokens and auth identities for sign-in and audit events for the audit trail. Pick-up and return checklists (X8) add five more. A loan links one user to one item for a period; the item's status is worked out from whether it has a current loan.
 
 **Account scoping.** Every table carries `account_id`, directly or through its parent (checklist tables via checklists), and every query is filtered to the signed-in user's account on the server, in code and by Postgres row-level security. Loans carry their item's `account_id`, enforced to match. The sign-in tables are the exception: they are read before the account is known. Platform operators are not stored: they work through the CLI (E-38), so the app has no operator records.
 
@@ -137,23 +137,27 @@ In v1 a user borrows an available item now and returns it later; there are no re
 
 ## Essential — Accounts
 
-v1 supports many accounts from day one: accounts are created by invitation, data is isolated per account, and each account has one owner.
+v1 supports many accounts from day one: accounts are created by the platform operator and confirmed by sign-up invitation, data is isolated per account, and each account has one owner.
 
-- **E-31 Account sign-up.** The platform operator sends a sign-up invitation to an email. The recipient opens the link, enters the organisation name, their own name and phone, and becomes the new account's owner.
-  - The platform operator sends sign-up invitations from the CLI (E-38); there is no operator page.
+- **E-31 Account sign-up.** The platform operator creates an account for an email from the CLI (E-38). The account starts unconfirmed, with no name and no users, and the system emails a sign-up invitation to that address. The recipient opens the link, enters the organisation name, their own name and phone, and becomes the account's owner; the account is then confirmed.
+  - Accounts are only created from the CLI; there is no operator page.
+  - An unconfirmed account whose sign-up invitation expires (E-37) is permanently purged by the daily purge, with no 30-day restore.
+  - Creating an account for an email that already has an unconfirmed account resends: the same account gets a new link and a fresh 7-day expiry, and the earlier link stops working.
+  - Creating an account for an email that already belongs to a user is rejected (E-33).
+  - Accept: before confirmation the account has no users and nobody can sign in to it; after it, the account has a name and exactly one user, its owner.
 - **E-32 Account isolation.** Users only ever see data from their own account, enforced on the server for every read and write.
   - Accept: requesting another account's item, user or loan by id returns 404.
 - **E-33 One account per email.** Inviting an email that already belongs to another account is rejected with a clear message.
 - **E-34 Admin management.** Admins can promote members to admin, demote other admins (never the owner; see E-02) and edit account settings (name, time zone).
 - **E-35 Transfer ownership.** The owner can hand ownership to an existing admin; the old owner becomes an admin.
 - **E-36 Delete account.** The owner can delete the account after typing its name to confirm. All users lose access at once. The account and its data are kept for 30 days, during which the platform operator can restore it on request from the CLI (E-38); after 30 days everything is permanently purged, including photos.
-- **E-37 Invitation links.** Invitations and sign-up invitations are single-use and expire after 7 days. An invitation is pending until it is accepted, revoked or expired. An admin can resend or revoke a pending invitation to their account; sign-up invitations are only sent from the CLI (E-38).
+- **E-37 Invitation links.** Invitations and sign-up invitations are single-use and expire after 7 days. An invitation is pending until it is accepted, revoked or expired. An admin can resend or revoke a pending invitation to their account; sign-up invitations are sent by the system when the platform operator creates an account, and resent only from the CLI (E-31, E-38).
   - Revoke sets `revoked_at` and `revoked_by`; the link stops working at once and the invitation leaves Pending invitations (E-01). The row is kept for the audit trail.
   - Resend emails a new link with a fresh 7-day expiry; the earlier link stops working.
   - Accept: opening a revoked, expired, used or replaced link shows that the invitation is no longer valid and to ask an admin for a new one.
-- **E-38 Platform operator CLI.** The platform operator works only through a command-line tool run with access to the server. It has two commands: send a sign-up invitation to an email (E-31), and restore a deleted account within its 30 days (E-36). There is no operator page, app or sign-in, in v1 or later.
+- **E-38 Platform operator CLI.** The platform operator works only through a command-line tool run with access to the server. It has two commands: create an account for an email, which sends its sign-up invitation (E-31), and restore a deleted account within its 30 days (E-36). There is no operator page, app or sign-in, in v1 or later.
   - Accept: no web page or endpoint offers operator functions.
-  - Accept: a sign-up invitation sent from the CLI has no `invited_by`, and accepting it creates the account and its owner.
+  - Accept: creating an account from the CLI creates an unconfirmed account and a sign-up invitation with no `invited_by`; accepting it creates the owner and confirms the account.
 
 ## Essential — Cross-cutting
 
@@ -267,7 +271,7 @@ Nine screens are needed for v1, most with Extra parts added later; the rest are 
 
 | Screen | v1 scope (Essential) | Deferred (Extra) |
 | --- | --- | --- |
-| Sign in and sign-up | Magic-link sign-in; accept an invitation (name, phone); accept a sign-up invitation (organisation name, name, phone) | — |
+| Sign in and sign-up | Magic-link sign-in; accept an invitation (name, phone); accept a sign-up invitation to confirm the account (organisation name, name, phone) | — |
 | Equipment list | Table, search, category + status filter, Add item | Overdue / Reserved tabs, next reservation column, QR stickers button |
 | Item detail | Fields, current borrower, loan history, edit / archive, Mark returned | Availability calendar, next reservations, QR sticker card, extend loan |
 | Add item | Item details form (create + edit) | Photo, max loan length, borrow policy, QR sticker section, sticker preview |
@@ -294,13 +298,13 @@ Due dates come before reservations because conflict checks need due dates; QR on
 
 **v1 work breakdown (Phase 0–1)**
 
-1. Data model and migrations for Account, Invitation, User, Item, Loan, sessions, verification tokens and audit events, with account\_id scoping, row-level security, the one-owner-per-account index and the one-current-loan-per-item constraint (active or awaiting\_check, ready for X10).
+1. Data model and migrations for Account, Invitation, User, Item, Loan, sessions, verification tokens, auth identities and audit events, with account\_id scoping, row-level security, the one-owner-per-account index and the one-current-loan-per-item constraint (active or awaiting\_check, ready for X10).
 2. Auth (invitation acceptance with name and phone, magic-link sign-in, sessions) and role middleware.
 3. Admin equipment: list, detail, create / edit form, archive.
 4. Admin users: list with pending invitations, user detail with current loans and loan history, invite / edit / deactivate / reactivate.
 5. Borrowing screens: browse, item page, borrow, My loans, return, History tab.
 6. Audit events and loan history views.
-7. Account features: platform operator CLI (send sign-up invitation, restore account), admin management, ownership transfer, account deletion (E-31–E-38). Tests: role access, cross-account isolation, double-borrow race, archive with a current loan, return by admin, owner deactivation blocked, deactivation with a current loan blocked, a second owner rejected, CLI sign-up invitation creates an account and owner, CLI restore within 30 days, an audit event for every create, update, archive, borrow and return, a loan whose account differs from its item's rejected.
+7. Account features: platform operator CLI (create account, restore account), admin management, ownership transfer, account deletion (E-31–E-38). Tests: role access, cross-account isolation, double-borrow race, archive with a current loan, return by admin, owner deactivation blocked, deactivation with a current loan blocked, a second owner rejected, CLI creates an unconfirmed account and accepting its sign-up invitation creates the owner and confirms it, an unconfirmed account is purged once its sign-up invitation expires, creating an account again for the same email resends, CLI restore within 30 days, an audit event for every create, update, archive, borrow and return, a loan whose account differs from its item's rejected.
 
 **Decisions (5 Dec 2026)**
 
@@ -308,7 +312,8 @@ Due dates come before reservations because conflict checks need due dates; QR on
 | --- | --- | --- |
 | How users join | Admin invites by email; user adds name and phone; magic-link sign-in | E-02, E-20 |
 | Accounts | Many accounts; 50–200 items and 20–100 users per account | E-27, E-31–E-37 |
-| Account creation | By invitation from the platform operator; recipient becomes owner | E-31 |
+| Account creation | The platform operator creates an unconfirmed account from the CLI and the system sends a sign-up invitation; the recipient confirms the account and becomes owner (changed 5 Dec) | E-31 |
+| Unconfirmed accounts | Purged when the sign-up invitation expires after 7 days, with no restore; creating the account again for the same email resends | E-31, E-37 |
 | Membership | One account per email | E-33 |
 | Owner-only rights | Transfer ownership, delete account | E-35, E-36 |
 | Billing | Not yet (Extra) | X-43 |
@@ -329,7 +334,7 @@ Due dates come before reservations because conflict checks need due dates; QR on
 | Deactivating the owner | Not allowed; owner must transfer ownership first | E-02, E-34, E-35 |
 | Included items | Free text in v1; structured accessories list with X-29 | Item, X-29 |
 | Alert for returns awaiting check | Email to every admin of the account, per waiting return, when X10 ships | X-46 |
-| Platform operator tooling | CLI only, now and later: send sign-up invitations, restore deleted accounts; no operator page or app (changed 5 Dec) | E-31, E-38 |
+| Platform operator tooling | CLI only, now and later: create accounts, restore deleted accounts; no operator page or app (changed 5 Dec) | E-31, E-38 |
 | Checklists per item, checklist edits | At most one pick-up and one return checklist per item; edits create a new version, past answers unchanged | X-36, X-41 |
 | When a User is created | When the invitation is accepted; pending invitations live only in Invitation and are listed on the Users page | User, E-01, E-02 |
 | Where ownership is stored | Only in User.role = owner; one owner per account, enforced by a unique index | User, E-35 |

@@ -3,11 +3,11 @@
 The project's agreed vocabulary. Each entry says what a thing *is*; words under _Avoid_ are rejected synonyms. No implementation details or spec here: see SPEC.md.
 
 ## Account
-One organisation's private space in Safe Return; every user, item and loan belongs to exactly one account.
+One organisation's private space in Safe Return; every user, item and loan belongs to exactly one account. An account is unconfirmed, with no users, until its sign-up invitation is accepted.
 _Avoid_: organisation, tenant, workspace
 
 ## Platform operator
-A person who runs Safe Return itself and creates accounts by sending sign-up invitations from a command-line tool; not a member of any account, with no page or sign-in in the app.
+A person who runs Safe Return itself and creates accounts from a command-line tool; not a member of any account, with no page or sign-in in the app.
 _Avoid_: operator (on its own), super admin, staff
 
 ## Owner
@@ -31,7 +31,7 @@ An emailed, single-use link that lets someone join an existing account as an adm
 _Avoid_: invite (as a noun), invite link
 
 ## Sign-up invitation
-An invitation from the platform operator that lets the recipient create a new account and become its owner.
+An invitation the system sends when the platform operator creates an account; accepting it confirms the account and makes the recipient its owner.
 _Avoid_: sign-up link, account invite
 
 ## Deactivate
