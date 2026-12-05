@@ -45,162 +45,11 @@ An account has three roles: **Owner**, **Admin** and **Member**. Everyone in an 
 
 ## Core data model
 
-v1 needs six entities: Account, Invitation, Platform operator, **User**, **Item** and **Loan**. A loan links one user to one item for a period; the item's status is worked out from whether it has a current loan.
+The schema lives in [`data-model.dbml`](data-model.dbml): tables, columns, types, enums, relations, indexes, and which parts are Essential or Extra. This section keeps only the rules the schema relies on.
 
-**Account scoping.** Every table carries `account_id`, directly or through its parent (Loan via Item, checklist tables via Checklist), and every query is filtered to the signed-in user's account on the server. Platform operators are stored in their own table, separate from account users.
+v1 needs six tables: accounts, invitations, platform\_operators, users, items and loans. Pick-up and return checklists (X8) add five more. A loan links one user to one item for a period; the item's status is worked out from whether it has a current loan.
 
-**Account**
-
-| Field | Type | Notes | Release |
-| --- | --- | --- | --- |
-| id | UUID |  | E |
-| name | text | required, the organisation's name | E |
-| time\_zone | text | default Europe/Copenhagen | E |
-| deleted\_at | timestamp | set when the owner deletes the account; purge runs 30 days later unless restored | E |
-| created\_at | timestamp |  | E |
-
-**Invitation**
-
-| Field | Type | Notes | Release |
-| --- | --- | --- | --- |
-| id | UUID |  | E |
-| account\_id | FK, nullable | null = sign-up invitation for a new account | E |
-| email | text | required | E |
-| role | enum: owner, admin, member | owner only for new-account invitations | E |
-| token\_hash | text | the link's secret, stored hashed | E |
-| invited\_by | FK user or operator |  | E |
-| expires\_at | timestamp |  | E |
-| accepted\_at | timestamp | null until used; the User is created at that moment | E |
-
-**Platform operator**
-
-| Field | Type | Notes | Release |
-| --- | --- | --- | --- |
-| id | UUID |  | E |
-| name | text | required | E |
-| email | text | required, unique; used for magic-link sign-in | E |
-| totp\_secret | text | second factor (E-38), stored encrypted | E |
-| created\_at | timestamp | created from configuration, never by sign-up | E |
-
-**User**
-
-| Field | Type | Notes | Release |
-| --- | --- | --- | --- |
-| id | UUID |  | E |
-| account\_id | FK Account | exactly one account per user | E |
-| name | text | required; entered by the user when accepting the invitation | E |
-| email | text | required, globally unique (one account per email), used to sign in | E |
-| role | enum: owner, admin, member | default member; the only record of ownership: exactly one owner per account, enforced by a partial unique index on account\_id where role = owner | E |
-| status | enum: active, deactivated | a User is created only when an invitation is accepted, so there is no invited status; pending invitations live in Invitation | E |
-| phone | text | required; entered by the user when accepting the invitation | E |
-| created\_at | timestamp |  | E |
-
-**Item**
-
-| Field | Type | Notes | Release |
-| --- | --- | --- | --- |
-| id | UUID |  | E |
-| name | text | required | E |
-| asset\_tag | text | required, unique within the account, e.g. CAM-004 | E |
-| category | text / enum | e.g. Camera, Audio | E |
-| description / included items | text | free text, e.g. body, lens, 2 batteries; a structured accessories list comes with X-29 | E |
-| storage\_location | text | e.g. Cabinet B, shelf 2 | E |
-| photo | image | optional | X |
-| max\_loan\_days | integer | e.g. 14 | X |
-| borrow\_policy | enum: self-service, needs approval, admins only |  | X |
-| qr\_code\_id | text | e.g. QR-7F3K, globally unique | X |
-| archived\_at | timestamp | soft delete, keeps history | E |
-| created\_at | timestamp |  | E |
-| return\_check | boolean | returns need admin approval before the item is Available; default false (X10) | X |
-| account\_id | FK Account | owning account | E |
-
-**Loan**
-
-| Field | Type | Notes | Release |
-| --- | --- | --- | --- |
-| id | UUID |  | E |
-| item\_id | FK |  | E |
-| user\_id | FK | the borrower | E |
-| borrowed\_at | timestamp | set when borrowed | E |
-| due\_at | date | added with due dates (X1); not in v1 | X |
-| user\_returned\_at | timestamp | when the user handed the item back; set only for items with return check, while the loan is awaiting\_check (X10) | X |
-| returned\_at | timestamp | null while the loan is current; set on return (for items with return check, X10, set when an admin approves) | E |
-| approved\_by / approved\_at | FK user / timestamp | admin who approved the return; items with return check only (X10) | X |
-| notes | text |  | E |
-| status | enum: reserved, active, awaiting\_check, returned, cancelled | v1 uses active and returned; awaiting\_check comes with return check (X10) | E |
-| created\_by | FK user | in v1 always the borrower; admins create loans for others with X-05 | E |
-
-**Checklists (Extra, epic X8)**
-
-Five tables hold the admin-defined pick-up and return checklists and the answers given on each loan. They replace the removed condition fields.
-
-*Checklist* — a named list of questions for one stage.
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | UUID |  |
-| name | text | required, e.g. "Camera pick-up" |
-| stage | enum: pickup, return |  |
-| version | integer | +1 each time an edited checklist is saved |
-| archived\_at | timestamp | soft delete |
-| created\_by | FK user | admin |
-| created\_at / updated\_at | timestamp |  |
-
-*ChecklistQuestion* — one ordered question in a checklist.
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | UUID |  |
-| checklist\_id | FK Checklist |  |
-| position | integer | order within the checklist |
-| prompt | text | required, e.g. "Is anything damaged?" |
-| help\_text | text | optional |
-| answer\_type | enum: photo, yes\_no, multiple\_choice, text |  |
-| options | text\[\] | multiple\_choice only |
-| required | boolean | default true |
-| follow\_up\_on | text\[\] | answers that trigger a follow-up, e.g. \["yes"\] |
-| follow\_up\_type | enum: text, photo, text\_and\_photo | set when follow\_up\_on is set |
-| follow\_up\_prompt | text | e.g. "Describe and photograph the damage" |
-
-*ChecklistAssignment* — links a checklist to items or categories.
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | UUID |  |
-| checklist\_id | FK Checklist |  |
-| item\_id | FK Item, nullable | set for an item assignment |
-| category | text, nullable | set for a category assignment |
-
-Rules: exactly one of item\_id or category is set; an item or category has at most one checklist per stage.
-
-*ChecklistResponse* — one per loan per stage.
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | UUID |  |
-| loan\_id | FK Loan |  |
-| checklist\_id | FK Checklist |  |
-| checklist\_version | integer | the version answered |
-| stage | enum: pickup, return |  |
-| user\_id | FK user | who answered |
-| started\_at | timestamp |  |
-| completed\_at | timestamp | null until finished |
-
-*Answer* — one per question answered.
-
-| Field | Type | Notes |
-| --- | --- | --- |
-| id | UUID |  |
-| response\_id | FK ChecklistResponse |  |
-| question\_id | FK ChecklistQuestion |  |
-| prompt\_snapshot | text | question text as the user saw it |
-| value\_bool | boolean | yes\_no |
-| value\_choice | text | multiple\_choice |
-| value\_text | text | text |
-| photo\_url | text | photo |
-| follow\_up\_text | text | when a follow-up was triggered |
-| follow\_up\_photo\_url | text | when a follow-up was triggered |
-| answered\_at | timestamp |  |
+**Account scoping.** Every table carries `account_id`, directly or through its parent (loans via items, checklist tables via checklists), and every query is filtered to the signed-in user's account on the server. Platform operators are stored in their own table, separate from account users.
 
 **Item status**
 
@@ -483,6 +332,7 @@ Due dates come before reservations because conflict checks need due dates; QR on
 | Deactivating a user with a current loan | Blocked for any current loan, active or awaiting check | E-02 |
 | Platform operator sign-in | Magic link plus TOTP second factor; platform operators created from configuration | E-38 |
 | Old wireframes | Dropped: they no longer match the spec; screens are listed by name only | Screen table |
+| Where the data model lives | data-model.dbml; the spec keeps only the rules (scoping, item status) | data-model.dbml |
 | Loan.created\_by in v1 | Always the borrower; admin-created loans come with X-05 | Loan |
 
 **Open questions**

@@ -1,0 +1,238 @@
+// Safe Return data model
+// Requirements and business rules live in SPEC.md; vocabulary in GLOSSARY.md.
+// Release markers in notes: columns and enum values without a marker are Essential (v1);
+// "X (...)" marks an Extra, added with the epic named.
+
+Project safe_return {
+  database_type: 'PostgreSQL'
+  Note: '''
+  Account scoping: every table carries account_id, directly or through its parent
+  (loans via items, checklist tables via checklists), and every query is filtered
+  to the signed-in user's account on the server (E-32).
+  Platform operators are stored in their own table, separate from account users.
+  All timestamps are stored in UTC and shown in the account's time zone (E-28).
+  '''
+}
+
+// ---------- Enums ----------
+
+Enum user_role {
+  owner
+  admin
+  member
+}
+
+Enum user_status {
+  active
+  deactivated
+}
+
+Enum loan_status {
+  reserved [note: 'X (X2)']
+  active
+  awaiting_check [note: 'X (X10)']
+  returned
+  cancelled [note: 'X (X2)']
+}
+
+Enum borrow_policy {
+  self_service
+  needs_approval
+  admins_only
+}
+
+Enum checklist_stage {
+  pickup
+  return
+}
+
+Enum answer_type {
+  photo
+  yes_no
+  multiple_choice
+  text
+}
+
+Enum follow_up_type {
+  text
+  photo
+  text_and_photo
+}
+
+// ---------- v1 (Essential) ----------
+
+Table accounts {
+  id uuid [pk]
+  name text [not null, note: "The organisation's name"]
+  time_zone text [not null, default: 'Europe/Copenhagen']
+  deleted_at timestamptz [note: 'Set when the owner deletes the account; purge runs 30 days later unless restored (E-36)']
+  created_at timestamptz [not null]
+
+  Note: 'One organisation. The owner is the user with role = owner (see users).'
+}
+
+Table invitations {
+  id uuid [pk]
+  account_id uuid [ref: > accounts.id, note: 'Null = sign-up invitation for a new account (E-31)']
+  email text [not null]
+  role user_role [not null, note: 'owner only for sign-up invitations']
+  token_hash text [not null, note: "The link's secret, stored hashed"]
+  invited_by uuid [not null, note: 'A users.id or a platform_operators.id (no FK: can point at either)']
+  expires_at timestamptz [not null, note: '7 days after sending (E-37)']
+  accepted_at timestamptz [note: 'Null until used; the user is created at that moment']
+
+  Note: 'Single-use. Pending invitations are listed on the Users page (E-01).'
+}
+
+Table platform_operators {
+  id uuid [pk]
+  name text [not null]
+  email text [not null, unique, note: 'Used for magic-link sign-in']
+  totp_secret text [not null, note: 'Second factor (E-38), stored encrypted']
+  created_at timestamptz [not null, note: 'Created from configuration, never by sign-up']
+}
+
+Table users {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id, note: 'Exactly one account per user']
+  name text [not null, note: 'Entered when accepting the invitation']
+  email text [not null, unique, note: 'Globally unique: one account per email (E-33); used to sign in']
+  phone text [not null, note: 'Entered when accepting the invitation']
+  role user_role [not null, default: 'member', note: 'The only record of ownership']
+  status user_status [not null, default: 'active', note: 'Created on invitation acceptance, so there is no invited status']
+  created_at timestamptz [not null]
+
+  Note: '''
+  Exactly one owner per account, enforced by a partial unique index:
+  CREATE UNIQUE INDEX one_owner_per_account ON users (account_id) WHERE role = 'owner';
+  '''
+}
+
+Table items {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id]
+  name text [not null]
+  asset_tag text [not null, note: 'e.g. CAM-004; unique within the account']
+  category text [not null, note: 'e.g. Camera, Audio']
+  description text [note: 'Free text incl. included items, e.g. body, lens, 2 batteries; a structured list comes with X-29']
+  storage_location text [note: 'e.g. Cabinet B, shelf 2']
+  photo_url text [note: 'X (X-29)']
+  max_loan_days integer [note: 'X (X-29), e.g. 14']
+  borrow_policy borrow_policy [note: 'X (X-29)']
+  qr_code_id text [unique, note: 'X (X3), e.g. QR-7F3K; globally unique']
+  return_check boolean [not null, default: false, note: 'X (X10): returns need admin approval before the item is Available']
+  archived_at timestamptz [note: 'Soft delete (Archive); keeps loan history']
+  created_at timestamptz [not null]
+
+  Indexes {
+    (account_id, asset_tag) [unique]
+  }
+}
+
+Table loans {
+  id uuid [pk]
+  item_id uuid [not null, ref: > items.id]
+  user_id uuid [not null, ref: > users.id, note: 'The borrower']
+  status loan_status [not null, note: 'v1 uses active and returned']
+  borrowed_at timestamptz [not null]
+  due_at date [note: 'X (X1)']
+  user_returned_at timestamptz [note: 'X (X10): when the user handed the item back, while awaiting_check']
+  returned_at timestamptz [note: 'Null while the loan is current; with return check (X10), set when an admin approves']
+  approved_by uuid [ref: > users.id, note: 'X (X10): admin who approved the return']
+  approved_at timestamptz [note: 'X (X10)']
+  notes text [note: "The user's note on any problems, given at return (E-17)"]
+  created_by uuid [not null, ref: > users.id, note: 'In v1 always the borrower; admins create loans for others with X-05']
+
+  Note: '''
+  At most one current loan per item (E-22), enforced by a partial unique index:
+  CREATE UNIQUE INDEX one_current_loan_per_item ON loans (item_id) WHERE status IN ('active', 'awaiting_check');
+  The loan's account comes from its item.
+  '''
+}
+
+// ---------- Extra: pick-up and return checklists (X8) ----------
+
+Table checklists {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id]
+  name text [not null, note: 'e.g. "Camera pick-up"']
+  stage checklist_stage [not null]
+  version integer [not null, default: 1, note: '+1 each time an edited checklist is saved (X-41)']
+  archived_at timestamptz [note: 'Soft delete']
+  created_by uuid [not null, ref: > users.id, note: 'An admin']
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+}
+
+Table checklist_questions {
+  id uuid [pk]
+  checklist_id uuid [not null, ref: > checklists.id]
+  position integer [not null, note: 'Order within the checklist']
+  prompt text [not null, note: 'e.g. "Is anything damaged?"']
+  help_text text
+  answer_type answer_type [not null]
+  options "text[]" [note: 'multiple_choice only']
+  required boolean [not null, default: true]
+  follow_up_on "text[]" [note: 'Answers that trigger a follow-up, e.g. {yes}']
+  follow_up_type follow_up_type [note: 'Set when follow_up_on is set']
+  follow_up_prompt text [note: 'e.g. "Describe and photograph the damage"']
+}
+
+Table checklist_assignments {
+  id uuid [pk]
+  checklist_id uuid [not null, ref: > checklists.id]
+  item_id uuid [ref: > items.id, note: 'Set for an item assignment']
+  category text [note: 'Set for a category assignment']
+
+  Note: '''
+  Exactly one of item_id or category is set.
+  An item or category has at most one checklist per stage (X-36);
+  an item assignment overrides its category's.
+  '''
+}
+
+Table checklist_responses {
+  id uuid [pk]
+  loan_id uuid [not null, ref: > loans.id]
+  checklist_id uuid [not null, ref: > checklists.id]
+  checklist_version integer [not null, note: 'The version answered']
+  stage checklist_stage [not null]
+  user_id uuid [not null, ref: > users.id, note: 'Who answered']
+  started_at timestamptz [not null]
+  completed_at timestamptz [note: 'Null until finished']
+
+  Indexes {
+    (loan_id, stage) [unique, note: 'One response per loan per stage']
+  }
+}
+
+Table checklist_answers {
+  id uuid [pk]
+  response_id uuid [not null, ref: > checklist_responses.id]
+  question_id uuid [not null, ref: > checklist_questions.id]
+  prompt_snapshot text [not null, note: 'Question text as the user saw it']
+  value_bool boolean [note: 'yes_no']
+  value_choice text [note: 'multiple_choice']
+  value_text text [note: 'text']
+  photo_url text [note: 'photo']
+  follow_up_text text [note: 'When a follow-up was triggered']
+  follow_up_photo_url text [note: 'When a follow-up was triggered']
+  answered_at timestamptz [not null]
+}
+
+TableGroup v1 {
+  accounts
+  invitations
+  platform_operators
+  users
+  items
+  loans
+}
+
+TableGroup checklists_x8 {
+  checklists
+  checklist_questions
+  checklist_assignments
+  checklist_responses
+  checklist_answers
+}
