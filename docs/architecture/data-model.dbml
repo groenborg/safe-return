@@ -31,17 +31,25 @@ Enum user_status {
 }
 
 Enum loan_status {
-  reserved [note: 'X (X2)']
+  awaiting_pickup [note: 'Created by an admin for the user; active once the user verifies it (E-42)']
   active
-  awaiting_check [note: 'X (X10)']
+  awaiting_check [note: 'Handed back by the user, waiting for an admin to approve the return (E-17, E-50)']
   returned
-  cancelled [note: 'X (X2)']
+  cancelled [note: 'Cancelled while awaiting pick-up: by an admin, or automatically at the end of the day it was created (E-42)']
 }
 
-Enum borrow_policy {
-  self_service
-  needs_approval
-  admins_only
+Enum loan_request_status {
+  pending
+  approved
+  rejected
+  cancelled [note: 'Cancelled by the user while pending (E-53)']
+}
+
+Enum reservation_status {
+  reserved
+  collected [note: 'Its collecting loan request was approved (E-44)']
+  cancelled [note: 'By the user or an admin (E-45)']
+  expired [note: 'No collecting loan request within 2 hours of its start (E-44)']
 }
 
 Enum checklist_stage {
@@ -177,10 +185,8 @@ Table items {
   description text [note: 'Free text incl. included items, e.g. body, lens, 2 batteries; a structured list comes with X-29']
   storage_location text [note: 'e.g. Cabinet B, shelf 2']
   photo_url text [note: 'X (X-29)']
-  max_loan_days integer [note: 'X (X-29), e.g. 14']
-  borrow_policy borrow_policy [note: 'X (X-29)']
-  qr_code_id text [unique, note: 'X (X3), e.g. QR-7F3K; globally unique']
-  return_check boolean [not null, default: false, note: 'X (X10): returns need admin approval before the item is Available']
+  max_loan_days integer [not null, default: 14, note: 'Max loan period in days (E-40); caps due dates and reservation lengths']
+  qr_code_id text [not null, unique, note: 'Generated when the item is created (E-51), e.g. QR-7F3K; globally unique']
   archived_at timestamptz [note: 'Soft delete (Archive); keeps loan history']
   created_at timestamptz [not null]
 
@@ -195,34 +201,112 @@ Table loans {
   account_id uuid [not null, ref: > accounts.id, note: "Copied from the item, so row-level security is a plain column check"]
   item_id uuid [not null, ref: > items.id]
   user_id uuid [not null, ref: > users.id, note: 'The borrower']
-  status loan_status [not null, note: 'v1 uses active and returned']
-  borrowed_at timestamptz [not null]
-  due_at date [note: 'X (X1)']
-  user_returned_at timestamptz [note: 'X (X10): when the user handed the item back, while awaiting_check']
-  returned_at timestamptz [note: 'Null while the loan is current; with return check (X10), set when an admin approves']
-  approved_by uuid [ref: > users.id, note: 'X (X10): admin who approved the return']
-  approved_at timestamptz [note: 'X (X10)']
+  loan_request_id uuid [ref: > loan_requests.id, note: 'The approved loan request; null for a loan an admin created for the user (E-42)']
+  status loan_status [not null]
+  borrowed_at timestamptz [note: 'When the loan became active: on approval (E-41) or when the user verified it at pick-up (E-42); null while awaiting pick-up']
+  due_at timestamptz [not null, note: 'The due date (E-39)']
+  user_returned_at timestamptz [note: 'When the user handed the item back; the loan is then awaiting_check (E-17)']
+  returned_at timestamptz [note: 'Null while the loan is current; set when an admin approves the return or marks it returned (E-06, E-50)']
+  return_approved_by uuid [ref: > users.id, note: 'The admin who approved the return or marked it returned']
+  return_approved_at timestamptz
   notes text [note: "The user's note on any problems, given at return (E-17)"]
-  created_by uuid [not null, ref: > users.id, note: 'In v1 always the borrower; admins create loans for others with X-05']
+  created_by uuid [not null, ref: > users.id, note: 'The admin who approved the loan request or created the loan (E-41, E-42)']
+  cancelled_by uuid [ref: > users.id, note: 'The admin who cancelled it while awaiting pick-up; null when cancelled automatically at the end of the day (E-42)']
+  cancelled_at timestamptz
+  created_at timestamptz [not null]
 
   Note: '''
+  One loan per item: approving a loan request creates one loan for each of its items.
   At most one current loan per item (E-22), enforced by a partial unique index:
-  CREATE UNIQUE INDEX one_current_loan_per_item ON loans (item_id) WHERE status IN ('active', 'awaiting_check');
+  CREATE UNIQUE INDEX one_current_loan_per_item ON loans (item_id) WHERE status IN ('awaiting_pickup', 'active', 'awaiting_check');
   account_id must match the item's and the borrower's account, enforced by composite foreign keys:
   FOREIGN KEY (item_id, account_id) REFERENCES items (id, account_id)
   FOREIGN KEY (user_id, account_id) REFERENCES users (id, account_id)
+  Overdue (E-48) = status active and due_at in the past; not stored.
   '''
 
   Indexes {
     (account_id, user_id) [note: "A user's current loans and loan history"]
+    (account_id, status, due_at) [note: 'Overdue and Due today filters, reminders (E-48, E-49)']
   }
+}
+
+Table loan_requests {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id]
+  user_id uuid [not null, ref: > users.id, note: 'The borrower, who sent it']
+  reservation_id uuid [ref: > reservations.id, note: 'Set when the request collects a reservation (E-44)']
+  due_at timestamptz [not null, note: 'The due date asked for (E-39); for a collecting request, the reservation end']
+  status loan_request_status [not null, default: 'pending']
+  decided_by uuid [ref: > users.id, note: 'The admin who approved or rejected it (E-41)']
+  decided_at timestamptz
+  rejection_reason text [note: 'Optional; shown to the user (E-41)']
+  cancelled_at timestamptz [note: 'Set when the user cancels it while pending (E-53)']
+  created_at timestamptz [not null, note: 'When the user sent it']
+
+  Note: '''
+  A user's request to borrow one or more items (loan_request_items) until due_at.
+  Holds no items while pending (E-14): approval re-checks that every item is free until due_at
+  and creates one loan per item in one transaction, all or nothing (E-41).
+  account_id must match the borrower's, by a composite foreign key as on loans.
+  '''
+}
+
+Table loan_request_items {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id]
+  loan_request_id uuid [not null, ref: > loan_requests.id]
+  item_id uuid [not null, ref: > items.id]
+
+  Indexes {
+    (loan_request_id, item_id) [unique]
+  }
+}
+
+Table reservations {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id]
+  user_id uuid [not null, ref: > users.id, note: 'Who reserved']
+  starts_at timestamptz [not null]
+  ends_at timestamptz [not null, note: 'Becomes the due date of its loans when collected (E-44)']
+  status reservation_status [not null, default: 'reserved']
+  expires_at timestamptz [note: 'When it expires if not collected: starts_at + 2 hours; a lapsed window restarts 2 hours after a rejected collecting request; null while an item is still on loan at its start, then set 2 hours after that return is approved (E-44)']
+  cancelled_by uuid [ref: > users.id, note: 'The user or an admin (E-45); null when cancelled by deactivating the user (E-02)']
+  cancelled_at timestamptz
+  created_at timestamptz [not null]
+
+  Note: '''
+  Made without approval (E-43). ends_at - starts_at is at most the shortest max loan period
+  of its items (E-40). Collected when its collecting loan request is approved; expires at expires_at
+  if no collecting loan request is pending or approved by then (E-44), by a scheduled job.
+  account_id must match the user's, by a composite foreign key as on loans.
+  '''
+}
+
+Table reservation_items {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id]
+  reservation_id uuid [not null, ref: > reservations.id]
+  item_id uuid [not null, ref: > items.id]
+
+  Indexes {
+    (reservation_id, item_id) [unique]
+  }
+
+  Note: '''
+  While its reservation is reserved, an item's period (starts_at to ends_at) may not overlap
+  another reserved reservation of that item or the period of its current loan (borrowed_at,
+  or created_at while awaiting pick-up, to due_at) (E-43, E-22). How this is enforced
+  (an exclusion constraint on a copied period, or locking the item row) is still to be decided
+  in ARCHITECTURE.md.
+  '''
 }
 
 Table audit_events {
   id uuid [pk]
   account_id uuid [not null, ref: > accounts.id]
-  actor_user_id uuid [ref: > users.id, note: 'Who did it; null when done from the platform operator CLI']
-  action text [not null, note: 'e.g. item.created, item.updated, item.archived, loan.borrowed, loan.returned, user.invited, user.deactivated, ownership.transferred, account.created, account.confirmed, account.restored']
+  actor_user_id uuid [ref: > users.id, note: 'Who did it; null when done from the platform operator CLI or by a scheduled job (e.g. a reservation expiring)']
+  action text [not null, note: 'e.g. item.created, item.updated, item.archived, loan_request.created, loan_request.approved, loan_request.rejected, loan_request.cancelled, reservation.created, reservation.cancelled, reservation.expired, loan.created, loan.picked_up, loan.cancelled, loan.return_started, loan.returned, user.invited, user.deactivated, ownership.transferred, account.created, account.confirmed, account.restored']
   entity_type text [not null, note: 'e.g. item, loan, user, invitation, account']
   entity_id uuid [not null]
   changes jsonb [note: 'Before and after values of the changed fields, for updates']
@@ -318,6 +402,10 @@ TableGroup v1 {
   auth_identities
   items
   loans
+  loan_requests
+  loan_request_items
+  reservations
+  reservation_items
   audit_events
 }
 

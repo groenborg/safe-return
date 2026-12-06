@@ -15,7 +15,7 @@ The highest role in an account, above Admin: has every admin right plus transfer
 _Avoid_: account holder
 
 ## Admin
-A role that manages an account's items and users and returns loans on anyone's behalf (and, with return check, approves returns); an admin can also borrow.
+A role that manages an account's items and users, approves or rejects loan requests, approves returns, and can create a loan for another user; an admin can also borrow.
 _Avoid_: equipment manager, manager, administrator
 
 ## User
@@ -23,7 +23,7 @@ Any person who belongs to an account, whatever their role (owner, admin or membe
 _Avoid_: member (for people in general), account user, person
 
 ## Member
-The basic role: a user who can browse, borrow and return their own loans, but not manage items or users.
+The basic role: a user who can browse, reserve, send loan requests and return their own loans, but not manage items or users or approve anything.
 _Avoid_: user (as a role name), borrower (as a role name), regular user
 
 ## Invitation
@@ -47,19 +47,23 @@ To take an item out of use: it disappears from lists and can't be borrowed, but 
 _Avoid_: delete, remove, retire, remove from circulation
 
 ## Loan
-One user having one item, from the moment they borrow it until the return is complete.
+One user having one item, from the moment an admin approves their loan request (or they verify a loan an admin created for them) until an admin approves the return. Every loan has a due date.
 _Avoid_: checkout, rental, lending (as a noun)
 
+## Loan request
+A user's request, sent from the app, to borrow one or more items until a due date, either now or when collecting a reservation. An admin approves or rejects it as a whole; while it waits it holds no items.
+_Avoid_: borrow request, checkout request, order, application
+
 ## Borrow
-To start a loan: a user takes an available item.
+To start a loan: an admin approves a user's loan request for available items. Users can't borrow without an admin.
 _Avoid_: lend, check out, take out
 
 ## Return
-To hand an item back and end a loan. With return check (Extra), the loan only ends once an admin approves the return.
+To hand an item back and end a loan. The loan ends only once an admin approves the return.
 _Avoid_: deposit, check in, hand in
 
 ## Current loan
-A loan that hasn't ended yet. In v1 every current loan is active; with return check (Extra) it can also be awaiting check. An item has at most one current loan.
+A loan that hasn't ended yet: awaiting pick-up, active or awaiting check. An item has at most one current loan.
 _Avoid_: open loan, ongoing loan
 
 ## Active loan
@@ -71,23 +75,35 @@ The user a loan belongs to. Any user can be a borrower, whatever their role.
 _Avoid_: holder, current holder, held by, lender
 
 ## Item status
-Where an item stands right now, worked out from its current loan: **Available** (no current loan), **On loan** (active loan) or **Awaiting check** (handed back, not yet approved; Extra). Archived items have no status.
+Where an item stands right now, worked out from its current loan and reservations: **Available**, **Reserved** (a reservation has started and not been collected), **Awaiting pick-up** (a loan an admin created, not yet verified), **On loan**, **Overdue** (on loan past its due date) or **Awaiting check** (handed back, return not yet approved). Archived items have no status.
 _Avoid_: derived status, state, availability
 
-## Return check
-A per-item setting: when it's on, a return only ends the loan once an admin approves it. (Extra: not in v1.)
-_Avoid_: return verification, inspection
+## Approve
+An admin accepting a loan request, which starts its loans, or accepting a returned item as back, which ends the loan.
+_Avoid_: confirm, check off, sign off
 
-## Approve (a return)
-An admin accepting a returned item as back, which ends the loan. (Extra: not in v1.)
-_Avoid_: confirm, verify, check off, sign off
+## Reject
+An admin turning down a loan request, optionally with a reason; no loans are created.
+_Avoid_: decline, deny, refuse
+
+## Verify (a loan)
+A user confirming in the app, at pick-up, that they have the items of a loan an admin created for them; this makes the loan active.
+_Avoid_: accept, acknowledge
+
+## Receipt
+What a borrower gets when their loans start: the items, due date, who approved or created the loan and where to return each item; shown in the app and emailed.
+_Avoid_: confirmation, ticket, loan slip
+
+## Requests queue
+The list of loan requests waiting for an admin to approve or reject them.
+_Avoid_: approval queue, inbox, pending list
 
 ## Returns queue
-The list of returns waiting for an admin to approve them. (Extra: not in v1.)
+The list of returns waiting for an admin to approve them.
 _Avoid_: confirm queue, check queue, approval queue
 
 ## My loans
-A user's own page listing their current loans, with a History tab for loans that have ended.
+A user's own page listing their current loans, pending loan requests and reservations, with a History tab for loans that have ended.
 _Avoid_: my items, my equipment, my borrowings
 
 ## Loan history
@@ -95,23 +111,23 @@ The ended loans of a user or an item, newest first.
 _Avoid_: past loans, item history
 
 ## Audit trail
-The record of who did what and when: creating, editing, archiving, borrowing and returning.
+The record of who did what and when: creating, editing and archiving items, and every loan request, approval, rejection, reservation, pick-up and return.
 _Avoid_: activity log, change log
 
 ## Due date
-The day a loan must be returned by. (Extra: not in v1.)
+The date and time a loan must be returned by. Every loan has one, no later than the item's max loan period allows and before the item's next reservation.
 _Avoid_: return date, return-by date, deadline
 
 ## Overdue
-An active loan whose due date has passed; shown as an item status alongside On loan. (Extra: not in v1.)
+An active loan whose due date has passed; shown as an item status instead of On loan.
 _Avoid_: late, past due, expired
 
 ## Reservation
-A planned loan for future dates that hasn't started yet; it becomes an active loan at pick-up. An item with a reservation starting soon has the item status **Reserved**. (Extra: not in v1.)
+A user's claim on one or more items for a future period, made in the app without approval. It is collected at pick-up by a loan request, and expires if none is sent within 2 hours of its start (or of its items being back, if one was still on loan). An item whose reservation has started has the item status **Reserved**.
 _Avoid_: booking, scheduled loan, booking request
 
 ## QR sticker
-The physical sticker on an item; scanning it opens that item's page. Each sticker carries a QR code that stays the same even when the sticker is replaced. (Extra: not in v1.)
+The physical sticker on an item; scanning it opens that item's page. Each sticker carries a QR code that stays the same even when the sticker is replaced.
 _Avoid_: label, tag, QR label
 
 ## Checklist
@@ -119,9 +135,13 @@ An admin-built list of questions a borrower must answer at pick-up or at return;
 _Avoid_: question flow, flow, form, survey, inspection
 
 ## Pick-up
-The moment a borrower physically takes an item and the loan becomes active, whether they borrow on the spot or collect a reservation. (Extra: not in v1.)
+The moment a borrower collects items: sending the loan request that collects a reservation, or verifying a loan an admin created for them.
 _Avoid_: collection, handover, checkout
 
 ## Wireframe
 A layout sketch of one screen, showing its content and controls but not its final look; names and numbers in it are sample data.
 _Avoid_: mockup, design, screen (for the sketch itself)
+
+## High-fidelity mockup
+A picture of one screen as it will look in the app: final layout, colours, type and components, built from its wireframe; names and numbers in it are sample data.
+_Avoid_: mockup (on its own), hi-fi, high-fidelity design, comp, visual design

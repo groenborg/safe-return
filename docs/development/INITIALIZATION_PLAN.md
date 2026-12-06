@@ -62,7 +62,7 @@ packages/
 tests/{integration,e2e}/
 docs/
   product/{SPEC,GLOSSARY}.md
-  design/wireframes/              # future identity and high-fidelity design also live under design/
+  design/wireframes/              # future identity and high-fidelity mockups also live under design/
   architecture/
     ARCHITECTURE.md
     data-model.dbml               # conceptual model; executable schema lives in packages/db
