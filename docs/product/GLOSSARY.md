@@ -1,6 +1,6 @@
 # Glossary
 
-The project's agreed vocabulary. Each entry says what a thing *is*; words under _Avoid_ are rejected synonyms. No implementation details or spec here: see SPEC.md.
+The project's agreed vocabulary. Each entry says what a thing *is*; words under _Avoid_ are rejected synonyms. No implementation details or rules here: see PRODUCT.md.
 
 ## Account
 One organisation's private space in Safe Return; every user, item and loan belongs to exactly one account. An account is unconfirmed, with no users, until its sign-up invitation is accepted.

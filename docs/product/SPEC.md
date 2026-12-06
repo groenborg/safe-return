@@ -2,6 +2,8 @@
 
 Dec 3, 2026 · @Simon Grønborg Olsen
 
+> **Frozen on 6 Dec 2026.** The living description of the product is [PRODUCT.md](PRODUCT.md). This document keeps the detailed requirements (E-xx, X-xx) and the decisions up to that date for reference; it is no longer updated.
+
 ## Overview
 
 Version 1 is a small web app where an admin manages equipment and sees who has what, and users reserve items, send loan requests and return items, with an admin approving every loan and every return. Every loan has a due date, capped by the item's max loan period. Users pick items by scanning their QR stickers or from a list. Everything else in the wireframes (extending loans, dashboard, pick-up and return checklists, phone app tabs, sticker management beyond printing) is an Extra, built on top of the v1 data model.

@@ -1,6 +1,6 @@
 ---
 name: apply-spec-change
-description: Use when the user changes or adds a product decision (scope, behaviour, data, roles) and it must be carried through SPEC.md, data-model.dbml and GLOSSARY.md consistently.
+description: Use when the user changes or adds a product decision (scope, behaviour, data, roles) and it must be carried through PRODUCT.md, data-model.dbml and GLOSSARY.md consistently.
 ---
 
 # Apply a spec change
@@ -8,7 +8,8 @@ description: Use when the user changes or adds a product decision (scope, behavi
 The user makes a product decision ("move return check to Extra", "the operator only gets a CLI", "we need to revoke invitations"). Your job is to find everything it touches, settle the knock-on questions with the user, and update every project document in one consistent pass.
 
 The documents (paths relative to the repository root):
-- `docs/product/SPEC.md`: requirements (E-xx Essential, X-xx Extra in epics), roles table, item-status rules, business rules, screen table, work breakdown and tests, Decisions table.
+- `docs/product/PRODUCT.md`: the living product outline: scope (Now / Later), actors, journey diagrams, state diagrams, item status, business rules (R-numbers), decision tables, worked examples, domain model, open questions and a dated decision log. Keep it short: rules and flows, not screens, acceptance criteria or tests.
+- `docs/product/SPEC.md`: frozen on 6 Dec 2026 for reference (E-xx, X-xx ids, earlier decisions). Do not edit it; DBML notes may still cite its ids.
 - `docs/architecture/data-model.dbml`: the schema (tables, columns, enums, FKs, indexes, TableGroups). The spec only keeps rules, not tables.
 - `docs/product/GLOSSARY.md`: agreed vocabulary; words under _Avoid_ must not appear in the spec.
 
@@ -41,7 +42,12 @@ def apply(path, reps):
 
 For whole blocks (a table, a section), replace between a unique start and end marker. Never retype a file from tool output. Back up first (`cp docs/product/SPEC.md ~/work/SPEC.bak`).
 
-Conventions to keep:
+Conventions to keep in PRODUCT.md:
+- **Rules are R-numbered and stable.** Retire a rule (strike it and say why) rather than renumber. Change the diagrams (Mermaid) with the rule: a new state or transition goes in the state diagram, a new step in the journey.
+- **Scope** moves between the Now and Later columns; nothing else tracks releases.
+- **Decisions**: add one dated line per decision to the Decisions list; resolved open questions leave the Open questions list.
+
+Conventions that applied to the frozen SPEC.md (kept for reading it):
 - **Ids are stable.** Never renumber. A moved requirement gets a new id in its new place with "(was E-29)"; a replaced one keeps its id with a new title (E-38 Operator sign-in -> E-38 Platform operator CLI). Removed Extras are deleted, not renumbered.
 - **Moving to Extra** creates or extends an epic `### Xn · Name` with an intro saying when and from which ids it moved; v1 requirements lose the Extra behaviour and point to the epic ("see X10").
 - **Decisions table** (`| Question | Decision | Spec |`): edit rows the change overrides, add one row per new decision, note "(changed <date>)" when reversing an earlier one.
