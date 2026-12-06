@@ -262,7 +262,6 @@ Rules no single card owns. Ids are stable; R3, R4, R6–R12, R14, R15, R17, R19 
 3. What does a deactivated user, or a user of a deleted account, see when signing in (C02)?
 4. Can an archived item be brought back, and can admins view archived items (C10)?
 5. How do people reach the platform operator to ask for a restore (C07)?
-6. How reservation overlaps are enforced in the database is still to be decided in [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) (C12).
 
 ## Decisions
 
@@ -270,3 +269,4 @@ One dated line per decision from now on. Earlier decisions, up to 6 Dec 2026, ar
 
 - 6 Dec 2026: This outline replaces SPEC.md as the living description of the product; SPEC.md is frozen.
 - 6 Dec 2026: The outline follows DCI: data here, one context card per use case in contexts/, each with a sequence diagram. DCI roles are called parts, to keep "role" for owner, admin and member.
+- 6 Dec 2026: Reservation overlaps and double-booking are enforced by locking the item rows before the check ([ARCHITECTURE.md](../architecture/ARCHITECTURE.md#borrowing-reservations-and-concurrency-r1-r2-r5-r13-r16)) (C12, C16).

@@ -212,6 +212,8 @@ Table loans {
   return_approved_by uuid [ref: > users.id, note: 'The admin who approved the return or marked it returned']
   return_approved_at timestamptz
   notes text [note: "The user's note on any problems, given at return (E-17)"]
+  due_reminder_sent_at timestamptz [note: 'When the due-in-24-hours reminder was enqueued (C24); keeps the sweep from sending it twice']
+  overdue_reminder_sent_at timestamptz [note: 'When the latest overdue reminder was enqueued; the next is sent on a later day in the account time zone (C24)']
   created_by uuid [not null, ref: > users.id, note: 'The admin who approved the loan request or created the loan (E-41, E-42)']
   cancelled_by uuid [ref: > users.id, note: 'The admin who cancelled it while awaiting pick-up; null when cancelled automatically at the end of the day (E-42)']
   cancelled_at timestamptz
@@ -273,6 +275,7 @@ Table reservations {
   ends_at timestamptz [not null, note: 'Becomes the due date of its loans when collected (E-44)']
   status reservation_status [not null, default: 'reserved']
   expires_at timestamptz [note: 'When it expires if not collected: starts_at + 2 hours; a lapsed window restarts 2 hours after a rejected collecting request; null while an item is still on loan at its start, then set 2 hours after that return is approved (E-44)']
+  start_checked_at timestamptz [note: 'When the start sweep checked that no item is still on loan (C23); null until the reservation has started and been checked']
   cancelled_by uuid [ref: > users.id, note: 'The user or an admin (E-45); null when cancelled by deactivating the user (E-02)']
   cancelled_at timestamptz
   created_at timestamptz [not null]
@@ -283,6 +286,10 @@ Table reservations {
   if no collecting loan request is pending or approved by then (E-44), by a scheduled job.
   account_id must match the user's, by a composite foreign key as on loans.
   '''
+
+  Indexes {
+    (account_id, status, expires_at) [note: 'Expiry sweep (C23)']
+  }
 }
 
 Table reservation_items {
@@ -298,9 +305,9 @@ Table reservation_items {
   Note: '''
   While its reservation is reserved, an item's period (starts_at to ends_at) may not overlap
   another reserved reservation of that item or the period of its current loan (borrowed_at,
-  or created_at while awaiting pick-up, to due_at) (E-43, E-22). How this is enforced
-  (an exclusion constraint on a copied period, or locking the item row) is still to be decided
-  in ARCHITECTURE.md.
+  or created_at while awaiting pick-up, to due_at) (E-43, E-22). Enforced by locking the
+  item rows before the check, in every transaction that claims items (ARCHITECTURE.md,
+  Borrowing, reservations and concurrency).
   '''
 }
 

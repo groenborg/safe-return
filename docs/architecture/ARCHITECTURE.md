@@ -1,12 +1,12 @@
 # Safe Return — Technical Architecture
 
-Dec 5, 2026 · @Simon Grønborg Olsen
+Dec 5, 2026, updated Dec 6, 2026 · @Simon Grønborg Olsen
 
-This document describes how Safe Return v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [SPEC.md](../product/SPEC.md) hold. Behaviour and vocabulary live in SPEC.md and [GLOSSARY.md](../product/GLOSSARY.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
+This document describes how Safe Return v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [PRODUCT.md](../product/PRODUCT.md) and its context cards hold. Behaviour and vocabulary live in PRODUCT.md, its [context cards](../product/contexts/) (C01–C24) and [GLOSSARY.md](../product/GLOSSARY.md); E-ids refer to the frozen [SPEC.md](../product/SPEC.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
 
 ## Summary
 
-One TypeScript codebase produces three things: a React PWA, a JSON API, and a platform operator CLI. The PWA and API are served from a single Render web service in Frankfurt on one origin. Data lives in Neon Postgres (Frankfurt), with account isolation enforced twice: in application code and by Postgres row-level security (RLS). Sign-in is magic-link only, built on Better Auth running inside the API, with mail sent through Resend. Background work (email sending, the 30-day purge) runs on pg-boss, a job queue stored in the same Postgres database.
+One TypeScript codebase produces three things: a React PWA, a JSON API, and a platform operator CLI. The PWA and API are served from a single Render web service in Frankfurt on one origin. Data lives in Neon Postgres (Frankfurt), with account isolation enforced twice: in application code and by Postgres row-level security (RLS). Sign-in is magic-link only, built on Better Auth running inside the API, with mail sent through Resend. Background work (email sending; scheduled sweeps that cancel unverified loans, expire reservations and send due and overdue reminders; the 30-day purge) runs on pg-boss, a job queue stored in the same Postgres database.
 
 ## System context
 
@@ -29,8 +29,8 @@ flowchart LR
   RS[Resend<br/>transactional email]
 
   U -- "HTTPS, one origin<br/>/ (PWA) and /api" --> WEB
-  WEB -- "pooled: app_user (RLS), app_auth<br/>direct: app_worker (jobs),<br/>app_maintenance (purge)" --> PG
-  WEB -- "send magic links,<br/>invitations" --> RS
+  WEB -- "pooled: app_user (RLS), app_auth<br/>direct: app_worker (jobs),<br/>app_maintenance (purge, sweeps)" --> PG
+  WEB -- "send magic links, invitations,<br/>notifications, reminders" --> RS
   RS -- email --> U
   OP -- "render shell" --> SH
   SH -- "direct connection<br/>role app_maintenance" --> PG
@@ -40,12 +40,12 @@ flowchart LR
 
 | Component | What it is | Responsibilities |
 | --- | --- | --- |
-| **Web app (PWA)** | Vite + React single-page app, installable PWA | Every screen in the v1 screen table: admin screens (desktop and tablet) and borrow / return screens (phone, ≥ 360 px). No offline borrowing: every borrow and return goes to the server. |
-| **API** | Hono on Node.js, under `/api` | Auth, authorisation, validation, all business rules (borrow, return, archive, invite, ownership), audit events, enqueueing email. The only thing that talks to the database for users. |
-| **Worker** | pg-boss consumer in the same Node process | Sends queued emails through Resend with retries; runs the daily purge of accounts deleted more than 30 days ago (E-36) and of unconfirmed accounts whose sign-up invitation has expired (E-31). |
+| **Web app (PWA)** | Vite + React single-page app, installable PWA | Every screen in the v1 screen table: admin screens (desktop and tablet) and borrow, reserve and return screens (phone, ≥ 360 px). Includes the camera QR scanner with manual code entry (C11, E-52), the availability and timeline calendars, and sticker sheets as print or PDF (C09). No offline borrowing: every request, reservation and return goes to the server. |
+| **API** | Hono on Node.js, under `/api` | Auth, authorisation, validation, all business rules (loan requests and approval, reservations, loans, verification, returns, archive, invite, ownership), audit events, enqueueing email. The only thing that talks to the database for users. |
+| **Worker** | pg-boss consumer in the same Node process | Sends queued emails through Resend with retries. Runs the [scheduled jobs](#scheduled-jobs-c19-c23-c24): cancelling unverified loans at midnight in each account's time zone (C19), reservation start checks and expiry (C23), due and overdue reminders (C24), and the daily purge of accounts deleted more than 30 days ago (E-36) and of unconfirmed accounts whose sign-up invitation has expired (E-31). |
 | **Platform operator CLI** | Thin Node entry point in the same repo, run from Render Shell; its logic is the API's `operator` module | Exactly two commands (E-38): `create-account <email>` and `restore-account <account-id>`. No web page or endpoint offers these. |
 | **Database** | Neon Postgres 17, Frankfurt | All state: accounts, invitations, users, items, loans, auth sessions and tokens, audit events, job queue. |
-| **Email** | Resend, `eu-west-1` sending region | Magic links, invitations, sign-up invitations (later: confirmations and reminders, X6). |
+| **Email** | Resend, `eu-west-1` sending region | Magic links, invitations, sign-up invitations, and every email in PRODUCT.md's [Who hears about what](../product/PRODUCT.md#who-hears-about-what): new loan requests, decisions and receipts, loans created for a user, returns handed back, items not back when a reservation starts, due and overdue reminders. Later: reservation confirmation and other X6 notifications. |
 
 ### Code layout
 
@@ -59,20 +59,21 @@ packages/db     Drizzle schema, migrations, RLS policies, DB roles
 packages/shared Zod schemas and types shared by web and API (E-24)
 ```
 
-Backend modules inside `apps/api` follow the spec's areas: `auth`, `accounts`, `users` (with invitations), `items`, `loans`, `audit`, `email`, plus `operator` for the two CLI commands. Modules call each other through plain functions, not HTTP; it is one deployable.
+Backend modules inside `apps/api` follow PRODUCT.md's card groups: `auth`, `accounts`, `users` (with invitations), `items` (with QR codes), `requests` (loan requests and their approval), `reservations`, `loans` (verification, returns), `audit`, `email`, `schedule` (the scheduled jobs), plus `operator` for the two CLI commands. Modules call each other through plain functions, not HTTP; it is one deployable.
 
 ## Technology choices
 
 | Area | Choice | Why | Rejected |
 | --- | --- | --- | --- |
 | Language | TypeScript everywhere | One language for PWA, API and CLI; validation schemas shared between client and server (E-24). | C#, Python, Go backends: a second language for a small team. |
-| Frontend | Vite + React, TanStack Router + Query, `vite-plugin-pwa` | Static build served from the API origin; full control of the PWA manifest and service worker (E-25); a good base for in-app camera scanning later (X4). | Next.js / Remix / SvelteKit: they blur the API boundary that RLS and the 403/404 rules depend on. |
+| Frontend | Vite + React, TanStack Router + Query, `vite-plugin-pwa` | Static build served from the API origin; full control of the PWA manifest and service worker (E-25) and of the in-app camera scanner (E-52). | Next.js / Remix / SvelteKit: they blur the API boundary that RLS and the 403/404 rules depend on. |
 | API | Hono on Node.js | Small, typed, fast; middleware model fits the per-request pipeline (session → user → account → transaction). | Express (dated typing), Fastify (fine, heavier). |
 | Data access | Drizzle ORM + drizzle-kit migrations | SQL-shaped and typed; partial unique indexes and RLS policies are plain SQL in migrations; easy to wrap each request in one transaction. | Prisma: RLS and partial indexes need workarounds. Kysely: more hand-written migrations. |
+| QR stickers and scanner | QR codes and sticker PDFs made in the browser (`qrcode`, `pdf-lib`); scanning with the browser's `BarcodeDetector` where available and a ZXing WebAssembly fallback (for example the `barcode-detector` polyfill), plus manual code entry | Stickers are built from item data the admin already has, so the server renders no PDFs; the scanner works on iOS and Android browsers without an app. Library versions are confirmed during the build. | Server-side PDF rendering (headless Chrome): heavy for one screen. |
 | Validation | Zod, in `packages/shared` | Same rules and plain-language messages on client and server (E-24). | — |
 | Auth | Better Auth, self-run in the API, magic-link plugin | Passwordless sign-in (E-20) with sessions in our own Postgres, our own email sender, and full control over who may sign in. | Neon Auth (managed Better Auth): standalone frontend + backend setups are not yet supported and our rules (invitation-only, one account per email) would sit outside our schema. Hosted IdPs: another vendor holding user emails. Stateless JWTs: can't cut access at once (E-36). |
 | Database | Neon Postgres, Frankfurt | Managed, EU-hosted; throwaway branches for CI tests, in a separate test project; point-in-time restore covers daily backups (E-28). | Render Postgres: one vendor fewer but no branching. |
-| Jobs | pg-boss | Durable queue and cron schedules in the same database; a job for one of our own changes (an invitation, a new account) is enqueued in the same transaction as the change, through pg-boss's `db` option, so no such email is lost or sent for a rolled-back change. Magic-link emails are enqueued from Better Auth's callback on a separate connection, best effort. Delivery is at-least-once. No Redis. | Inline sends + host cron: lost emails, no retries. Inngest / Trigger.dev: another vendor. |
+| Jobs | pg-boss | Durable queue and cron schedules in the same database; a job for one of our own changes (an invitation, a new account, a loan request, a decision, a return, a reminder) is enqueued in the same transaction as the change, through pg-boss's `db` option, so no such email is lost or sent for a rolled-back change. Magic-link emails are enqueued from Better Auth's callback on a separate connection, best effort. Delivery is at-least-once. Scheduled jobs are short sweeps started by pg-boss cron. No Redis. | Inline sends + host cron: lost emails, no retries. Inngest / Trigger.dev: another vendor. |
 | Hosting | Render web service, Frankfurt | One service serves PWA and API from one origin, so the session cookie is first-party and there is no CORS. Shell access runs the CLI. | Fly.io (more ops), Vercel / Cloudflare (no long-running worker, CLI needs another home). |
 | Email | Resend | Simple API, React Email templates, own domain with SPF, DKIM and DMARC. | Mailgun EU, Lettermint: EU data storage, less convenient. |
 | Runtime and tooling | Node 26 LTS; `pg` driver; ESLint, Prettier, Vitest, Playwright | Versions pinned in the repo, the same locally, in CI and in the Docker image. Details in [initialization plan](../development/INITIALIZATION_PLAN.md). | — |
@@ -102,18 +103,18 @@ Every `/api` request except sign-in, invitation acceptance and health goes throu
 4. **Role check.** Route-level guards (`requireRole('admin')`, `requireOwner()`) return 403 (E-21).
 5. **Handler.** Validates input with the shared Zod schema, applies the business rule, writes audit events and enqueues jobs, all in the same transaction.
 
-### Account isolation (E-32)
+### Account isolation (R18, E-32)
 
 Two layers, so one forgotten `WHERE` cannot leak another account's data:
 
 - **Application.** Repository functions always filter by the request's `account_id`.
-- **Postgres RLS.** Every account-scoped table has `ENABLE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY` with a policy for `app_user`: `account_id = current_setting('app.account_id')::uuid` (on `accounts` itself, `id = ...`). If the setting is missing or empty, the expression fails and the query errors rather than returning everything. Policies are per role, because under forced RLS a grant alone shows no rows: `app_auth` has its own policy on `users` for its lookups before the account is known, and `app_maintenance` has explicit policies on the tables the CLI and the purge need.
+- **Postgres RLS.** Every account-scoped table has `ENABLE ROW LEVEL SECURITY` and `FORCE ROW LEVEL SECURITY` with a policy for `app_user`: `account_id = current_setting('app.account_id')::uuid` (on `accounts` itself, `id = ...`). If the setting is missing or empty, the expression fails and the query errors rather than returning everything. Policies are per role, because under forced RLS a grant alone shows no rows: `app_auth` has its own policy on `users` for its lookups before the account is known, and `app_maintenance` has explicit policies on the tables the CLI and the purge need, and may read account ids and time zones for the scheduled jobs.
 - **Database roles.**
   - `app_owner` owns the schema; used only by migrations.
   - `app_user` is what the API uses for account data.
   - `app_auth` is used only by the auth module, for the steps that happen before an account is known (look up a user by email, read a session, find an invitation's account). It can reach only the users, sessions, verification-token and auth-identity tables, plus one function, `invitation_account(token_hash)` (see Sign-in and invitations).
   - `app_worker` is used only by the email worker to consume jobs. It has rights on the `pgboss` schema only: no application tables.
-  - `app_maintenance` works across accounts through its own explicit RLS policies, written in the migrations; used only by the CLI and the purge job.
+  - `app_maintenance` works across accounts through its own explicit RLS policies, written in the migrations; used only by the CLI, the purge job and the scheduled jobs' account list.
   - No role has `BYPASSRLS` or membership of Neon's `neon_superuser`. Neon documents `BYPASSRLS` only as part of that broad role.
 - **404, not 403.** Another account's row is invisible under RLS, so fetching it by id returns 404, as E-32 requires.
 - **Tests.** An integration test suite creates two accounts and asserts that every endpoint returns 404 or an empty list for the other account's ids.
@@ -129,13 +130,51 @@ Neon's pooler runs PgBouncer in transaction mode; `set_config(..., true)` is tra
 - **One account per email (E-33).** The global unique index on `users.email`, checked again when an admin invites.
 - **Better Auth's user model** maps onto our `users` table (with `account_id`, `role`, `status`, `phone` as extra fields), so there is one user record, not two.
 
-### Borrowing and concurrency (E-14, E-22)
+### Borrowing, reservations and concurrency (R1, R2, R5, R13, R16)
 
-Borrow inserts a loan with status `active`. The partial unique index `one_current_loan_per_item` makes a second insert for the same item fail; the API turns that unique-violation (`23505`) into a 409 with "Just borrowed by someone else". No locks, no read-then-write race. The same insert also checks, in SQL, that the item is not archived and the borrower is active (business rule 4).
+No user starts a loan alone (R2). The flows map onto the tables like this:
 
-### Audit trail (E-23)
+- **Borrow now (C11) and collect a reservation (C13)** insert a `pending` loan request and its items. A pending request holds nothing, so it takes no locks. The due-date cap (R5) is checked when it is sent: the shortest max loan period among its items, and before their next reservation.
+- **Approve (C16)** creates one `active` loan per item, sets the request `approved` and, for a collecting request, its reservation `collected`, in one transaction: all or nothing. **Reject** creates nothing.
+- **Create a loan for a user (C17)** creates one `awaiting_pickup` loan per item; **verify (C18)** makes them `active`; **cancel (C19)** makes them `cancelled`.
+- **Return (C20)** sets `awaiting_check`. **Approve a return (C21)** or **mark returned (C22)** sets `returned`. Until then the loan is current and the item occupied (R13).
 
-An append-only `audit_events` table, written by the handler in the same transaction as the change: `account_id`, `actor_user_id`, `action` (e.g. `item.created`, `item.updated`, `item.archived`, `loan.borrowed`, `loan.returned`, `user.invited`, `user.deactivated`, `ownership.transferred`), `entity_type`, `entity_id`, `changes` (jsonb with before / after for updates), `at`. `app_user` may only `INSERT` and `SELECT` it. Item detail and loan history read from it. Events are removed only by the account purge.
+**Item locks.** Every transaction that claims items for a period (reserve C12, early collection C13, approve C16, create a loan C17) first locks the item rows: `SELECT id FROM items WHERE id = ANY($1) ORDER BY id FOR UPDATE`. Then, in the same transaction, it checks in SQL that each item:
+
+- is not archived;
+- has no current loan (R1);
+- has no reserved reservation overlapping the period, other than the reservation being collected;
+- for a reservation, has no current loan whose period (from `borrowed_at`, or `created_at` while awaiting pick-up, to `due_at`) overlaps it.
+
+It also checks that the borrower is active (R16), reading the user row `FOR SHARE`. Locking in id order keeps two multi-item transactions from deadlocking. Archiving an item (C10) updates the same item row and deactivating a user (C04) updates the user row, so each waits for, or blocks, these transactions.
+
+So "exactly one succeeds" (C12, C16) holds: the second transaction waits for the first, then sees its loan or reservation and is refused with a 409 naming the item.
+
+**Backstop.** The partial unique index `one_current_loan_per_item` still enforces R1 on its own; a unique violation (`23505`) that gets past the check is also returned as a 409.
+
+**Why not an exclusion constraint.** The overlap rule spans two tables, reservations and loans, and a loan's period depends on its status. A constraint would need period columns copied into both and kept in step with every status change. Item locks cover both cases with one rule, and contention is per item and brief.
+
+**Tests.** Integration tests run two transactions at once for: two overlapping reservations, two approvals for the same item, a reservation against an approval, and an archive against an approval.
+
+### Scheduled jobs (C19, C23, C24)
+
+pg-boss cron schedules start short sweeps on queues with the `singleton` policy, so a sweep never runs twice at once. Each sweep lists the confirmed, non-deleted accounts as `app_maintenance` (id and time zone only), then works on each account in its own transaction as `app_user` with `app.account_id` set, so its changes run under RLS like any request. Every change writes an audit event with no actor (R21) and enqueues its emails in the same transaction.
+
+| Job | Runs | What it does |
+| --- | --- | --- |
+| Cancel unverified loans (C19) | Every 5 minutes | Cancels `awaiting_pickup` loans created before today in the account's time zone: `(created_at AT TIME ZONE time_zone)::date < (now() AT TIME ZONE time_zone)::date`. Running often, rather than once at midnight, covers every time zone and catches up after downtime. |
+| Reservation start (C23) | Every minute | For reserved reservations that have started and have no `start_checked_at`: if an item still has a current loan, clears `expires_at` and emails the borrower and every admin. Then sets `start_checked_at`. |
+| Expire reservations (C23) | Every minute | Expires reserved reservations whose `expires_at` has passed with no pending collecting request; their items are freed. |
+| Reminders (C24) | Every 15 minutes | Emails the borrower of an active loan due within 24 hours, once (`due_reminder_sent_at`); and of an overdue loan, first when it becomes overdue and then once a day in the account's time zone (`overdue_reminder_sent_at`). |
+| Purge (E-31, E-36) | Daily | See [Account deletion, purge and restore](#account-deletion-purge-and-restore-e-36-e-38). |
+
+Two events set a reservation's 2-hour window in their own transaction rather than in a sweep: approving or marking a return (C21, C22) sets `expires_at` to now + 2 hours on a started reservation of the item whose `expires_at` is empty, once none of its items has a current loan; rejecting a collecting request (C16) after the window has passed starts a new one from the rejection (C13).
+
+The sweeps are idempotent: each reads the state, changes it and records what it sent in one transaction, so a crash or a repeated run sends nothing twice.
+
+### Audit trail (R21, E-23)
+
+An append-only `audit_events` table, written by the handler in the same transaction as the change: `account_id`, `actor_user_id`, `action` (the list in data-model.dbml, e.g. `item.archived`, `loan_request.created`, `loan_request.approved`, `reservation.created`, `reservation.expired`, `loan.created`, `loan.picked_up`, `loan.cancelled`, `loan.return_started`, `loan.returned`, `user.deactivated`, `ownership.transferred`), `entity_type`, `entity_id`, `changes` (jsonb with before / after for updates), `at`. `app_user` may only `INSERT` and `SELECT` it. Scheduled jobs and the operator CLI write events with no actor. Item detail and loan history read from it. Events are removed only by the account purge.
 
 ### Account deletion, purge and restore (E-36, E-38)
 
@@ -151,16 +190,16 @@ An append-only `audit_events` table, written by the handler in the same transact
 
 ### Time zones (E-28)
 
-All timestamps are `timestamptz`, written in UTC. The API returns ISO-8601 UTC strings plus the account's time zone; the PWA formats them with `Intl.DateTimeFormat` in that zone.
+All timestamps are `timestamptz`, written in UTC. The API returns ISO-8601 UTC strings plus the account's time zone; the PWA formats them with `Intl.DateTimeFormat` in that zone. Due dates and reservation periods are picked as dates and times in the account's time zone and converted to UTC by the API. The scheduled jobs use the account's `time_zone` for "midnight" (C19) and "once a day" (C24).
 
 ### Performance (E-27)
 
-Lists are paginated on the server (keyset pagination, 50 rows a page), with indexes on `(account_id, name)`, `(account_id, asset_tag)` and `loans(user_id) WHERE status = 'active'`. At up to 1,000 items and 500 users in one account this comfortably meets the 2-second target on a single instance.
+Lists are paginated on the server (keyset pagination, 50 rows a page), with indexes on `(account_id, name)`, `(account_id, asset_tag)`, `loans (account_id, user_id)`, `loans (account_id, status, due_at)` for the Overdue filter and reminders, and `reservations (account_id, status, expires_at)` for the expiry sweep. Calendars read loans and reservations for one item or one date range. At up to 1,000 items and 500 users in one account this comfortably meets the 2-second target on a single instance.
 
 ### Security baseline
 
 - TLS everywhere (Render-managed certificates); HSTS.
-- Content Security Policy restricted to our origin; no third-party scripts in v1.
+- Content Security Policy restricted to our origin, plus `wasm-unsafe-eval` for the scanner's WebAssembly fallback; no third-party scripts in v1. Camera access only on the scan screen, after the user taps to start it.
 - CSRF: same-origin `SameSite=Lax` cookie, plus an origin check on every state-changing request: Better Auth's own on `/api/auth`, and a Hono middleware on all other `/api` routes that rejects requests whose `Origin` is not the app's.
 - Secrets (database URLs, Resend key, Better Auth secret) in Render environment variables, never in the repo.
 - Dependencies checked by Dependabot.
@@ -170,31 +209,37 @@ Lists are paginated on the server (keyset pagination, 50 rows a page), with inde
 | Environment | Where | Data | How it gets code |
 | --- | --- | --- | --- |
 | Local | Docker Compose Postgres or a personal Neon branch | Seed fixtures | — |
-| CI | GitHub Actions + a throwaway branch per run in a separate fixture-only Neon project; pull requests from forks use a Postgres 17 service container and no secrets | Fixtures | Every push and pull request: format check, lint, typecheck, unit tests, integration tests (incl. isolation and double-borrow tests), production build, browser tests. |
+| CI | GitHub Actions + a throwaway branch per run in a separate fixture-only Neon project; pull requests from forks use a Postgres 17 service container and no secrets | Fixtures | Every push and pull request: format check, lint, typecheck, unit tests, integration tests (incl. isolation and concurrent-claim tests), production build, browser tests. |
 | Production | Render web service + the production Neon project's default branch | Real | Render auto-deploys `main` after CI passes. Migrations run as Render's pre-deploy command, as `app_owner`. |
 
 Migrations must be backward compatible with the running version (expand, then contract), because the old instance serves traffic until the new one passes its health check.
 
 ## Readiness for the Extras
 
+Due dates, reservations, QR stickers and scanning, part of notifications and return approval moved into v1 on 6 Dec 2026 and are covered above. What is left:
+
 | Extra | What the architecture already provides | What it will add |
 | --- | --- | --- |
-| X1 Due dates, X6 Notifications | pg-boss cron schedules and the email module | Reminder jobs |
-| X2 Reservations | Loan statuses and the partial unique index pattern | An exclusion constraint on date ranges for overlap checks (X-06) |
-| X3 QR stickers, X4 Phone app | The PWA and SPA routing (`/q/:id`) | A camera scanner library in the PWA |
+| X1 Extending loans | Due dates and the item-lock overlap check | An extend action that re-checks the item up to the new due date under the item lock |
+| X2 More reservation features | Reservations and the same check | Changing dates; suggesting a free identical item or shorter dates on a clash |
+| X3 Sticker management | QR codes and sticker PDFs in the browser; `/q/:id` routing | Label-printer layouts, pre-printed blank stickers, damaged-sticker reports, scan to return |
+| X4 Borrower phone app | The PWA and its scanner | Phone app tabs |
+| X5 Admin dashboard | Indexed loan and reservation queries | Dashboard queries and screen |
+| X6 Notifications | The email queue and scheduled sweeps | Reservation confirmation, pick-up day reminder, manual reminders |
 | X7 / X8 Photos and checklists | — | Object storage in the EU, uploaded through signed URLs; purge job deletes photos |
-| X10 Return check | `awaiting_check` already in the unique index | Admin email via the existing queue |
 | X9 Billing | — | A payment provider and webhooks |
 
 ## Data-model changes made for this architecture
 
-Applied to `data-model.dbml` and SPEC.md on 5 Dec 2026:
+Applied to `data-model.dbml` and SPEC.md on 5 Dec 2026, and to `data-model.dbml` on 6 Dec 2026 (items 6 and 7):
 
 1. **`audit_events` table** (E-23), as described above.
 2. **Sign-in tables** for Better Auth: `sessions`, `verification_tokens` (magic-link tokens, stored hashed by configuration) and `auth_identities`. The last is Better Auth's required provider-account model, renamed so that "account" keeps meaning an organisation; with magic-link-only sign-in it is expected to stay empty. Better Auth's user model is mapped onto `users`, which gains `email_verified` (always true) and `updated_at`; Better Auth's optional `image` field is left unmapped.
 3. **`account_id` on `loans`**, copied from the item, so the RLS policy is a simple column check rather than a subquery on items. Composite foreign keys to `items (id, account_id)` and `users (id, account_id)` keep it consistent. The checklist tables can follow the same pattern when X8 is built.
 4. **pg-boss's own schema** (`pgboss`) is installed and upgraded by the migration step as `app_owner`, never by the running service, and noted, not modelled, in DBML.
 5. **Accounts are created before sign-up** (E-31): `accounts` gains `confirmed_at` and `name` is null until confirmation; `account_id` is now required on `invitations` and `audit_events`.
+6. **`account_id` on `loan_requests`, `loan_request_items`, `reservations` and `reservation_items`**, with composite foreign keys as on `loans`, so each has a plain RLS policy.
+7. **Bookkeeping for the scheduled jobs**: `reservations.start_checked_at`, `loans.due_reminder_sent_at` and `loans.overdue_reminder_sent_at`, and an index on `reservations (account_id, status, expires_at)`.
 
 ## Open questions
 
@@ -229,10 +274,13 @@ Applied to `data-model.dbml` and SPEC.md on 5 Dec 2026:
 | Job queue schema and worker | `pgboss` schema installed by migrations; email worker connects as `app_worker` |
 | CSRF | Origin-check middleware on all `/api` routes, alongside Better Auth's |
 | CI database | Separate fixture-only Neon project; Postgres container for forks |
-| Email guarantee | Same-transaction enqueue for invitations and account creation; magic links best effort; at-least-once delivery |
+| Email guarantee | Same-transaction enqueue for invitations, account creation and every borrowing notification and reminder; magic links best effort; at-least-once delivery |
 | Cross-account access | Explicit RLS policies for `app_maintenance`; no `BYPASSRLS` |
 | Better Auth provider-account table | Added as `auth_identities` |
 | Queued email retention | Completed and failed jobs deleted within 7 days |
 | Session deletion | A `SECURITY DEFINER` function called in the delete / deactivate transaction |
 | Operator logic | `operator` module in `apps/api`; `apps/cli` is a thin entry point |
 | Per-email sign-in limit | 3 magic-link requests per address per 15 minutes |
+| Double-booking and reservation overlaps (6 Dec 2026) | Lock the item rows in id order in every transaction that claims items, then check in SQL; the partial unique index on loans stays as a backstop; no exclusion constraint |
+| Scheduled jobs (6 Dec 2026) | pg-boss cron sweeps on singleton queues; account list as `app_maintenance`, work per account as `app_user` under RLS; idempotent through bookkeeping columns |
+| QR stickers and scanner (6 Dec 2026) | Sticker PDFs and scanning in the browser; no server-side PDF rendering |
