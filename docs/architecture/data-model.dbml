@@ -1,5 +1,6 @@
 // Safe Return data model
-// Business rules live in ../product/PRODUCT.md (R-numbers); E-xx and X-xx ids refer to the frozen ../product/SPEC.md;
+// Business rules live in ../product/PRODUCT.md and its context cards (C-numbers, R-numbers);
+// E-xx and X-xx ids refer to the frozen ../product/SPEC.md;
 // vocabulary in ../product/GLOSSARY.md.
 // Release markers in notes: columns and enum values without a marker are Essential (v1);
 // "X (...)" marks an Extra, added with the epic named.

@@ -138,6 +138,14 @@ _Avoid_: question flow, flow, form, survey, inspection
 The moment a borrower collects items: sending the loan request that collects a reservation, or verifying a loan an admin created for them.
 _Avoid_: collection, handover, checkout
 
+## Context card
+One use case of the product, written down in DCI style: its goal, who starts it, its parts, a sequence diagram of the interaction, its variations and its own rules. The cards together describe what the product does.
+_Avoid_: user story, feature spec, requirement
+
+## Part
+The part a user or thing plays in one context card, such as Approver, Borrower or RequestedItems. Not the same as an account role: an Approver is played by any admin or the owner.
+_Avoid_: role (for a part), actor
+
 ## Wireframe
 A layout sketch of one screen, showing its content and controls but not its final look; names and numbers in it are sample data.
 _Avoid_: mockup, design, screen (for the sketch itself)

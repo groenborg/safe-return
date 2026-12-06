@@ -1,6 +1,6 @@
 ---
 name: apply-spec-change
-description: Use when the user changes or adds a product decision (scope, behaviour, data, roles) and it must be carried through PRODUCT.md, data-model.dbml and GLOSSARY.md consistently.
+description: Use when the user changes or adds a product decision (scope, behaviour, data, roles) and it must be carried through PRODUCT.md, its context cards, data-model.dbml and GLOSSARY.md consistently.
 ---
 
 # Apply a spec change
@@ -8,7 +8,8 @@ description: Use when the user changes or adds a product decision (scope, behavi
 The user makes a product decision ("move return check to Extra", "the operator only gets a CLI", "we need to revoke invitations"). Your job is to find everything it touches, settle the knock-on questions with the user, and update every project document in one consistent pass.
 
 The documents (paths relative to the repository root):
-- `docs/product/PRODUCT.md`: the living product outline: scope (Now / Later), actors, journey diagrams, state diagrams, item status, business rules (R-numbers), decision tables, worked examples, domain model, open questions and a dated decision log. Keep it short: rules and flows, not screens, acceptance criteria or tests.
+- `docs/product/PRODUCT.md`: the index of the living outline, in DCI style: purpose, scope (Now / Later), context maps, the table of context cards, the Data section (domain model, lifecycle state diagrams labelled with card ids, item status), rules that hold everywhere (R-numbers), who hears about what, open questions and a dated decision log.
+- `docs/product/contexts/Cnn-<slug>.md`: one context card per use case: goal, started by, parts, a Mermaid sequence diagram with `autonumber`, numbered interaction steps, variations (1a, 2a … keyed to steps), local rules, examples, Moves (state changes) and Next. Keep cards short: rules and flows, not screens, acceptance criteria or tests.
 - `docs/product/SPEC.md`: frozen on 6 Dec 2026 for reference (E-xx, X-xx ids, earlier decisions). Do not edit it; DBML notes may still cite its ids.
 - `docs/architecture/data-model.dbml`: the schema (tables, columns, enums, FKs, indexes, TableGroups). The spec only keeps rules, not tables.
 - `docs/product/GLOSSARY.md`: agreed vocabulary; words under _Avoid_ must not appear in the spec.
@@ -17,8 +18,8 @@ For the first-time review of a spec or for building the glossary, use `refine-sp
 
 ## 1. Find the blast radius
 
-1. Read the relevant sections of all three files. In a connected folder, read and edit with device_bash, not by staging.
-2. grep all three files for every id, field, role, screen and word the change touches (e.g. `operator|E-38|X-44|TOTP`). Every hit is a line that may need to change.
+1. Read PRODUCT.md, the cards the change touches, the DBML and the glossary. In a connected folder, read and edit with device_bash, not by staging.
+2. grep PRODUCT.md, docs/product/contexts/, the DBML and the glossary for every card id, rule id, field, part, role and word the change touches (e.g. `C16|R4|awaiting_pickup|Approver`). Every hit is a line that may need to change.
 3. List the knock-on effects: requirements that now contradict, acceptance criteria, roles table rows, screens, tests, Decisions rows, schema columns and FKs, glossary definitions and Extra markers.
 
 ## 2. Settle the open questions
@@ -40,10 +41,12 @@ def apply(path, reps):
     open(path, 'w').write(s)
 ```
 
-For whole blocks (a table, a section), replace between a unique start and end marker. Never retype a file from tool output. Back up first (`cp docs/product/SPEC.md ~/work/SPEC.bak`).
+For whole blocks (a table, a section), replace between a unique start and end marker. Never retype a file from tool output. Back up first (`cp -r docs/product ~/work/product.bak`).
 
-Conventions to keep in PRODUCT.md:
-- **Rules are R-numbered and stable.** Retire a rule (strike it and say why) rather than renumber. Change the diagrams (Mermaid) with the rule: a new state or transition goes in the state diagram, a new step in the journey.
+Conventions to keep in PRODUCT.md and the cards:
+- **Behaviour lives in the card that owns it.** A rule goes in PRODUCT.md only when no single card owns it. Card ids (C-numbers) and rule ids (R-numbers) are stable: retire, never renumber; a new use case gets the next free C-number.
+- **Diagrams change with the text.** Each message in a card's sequence diagram is one numbered step, so the counts must match. A new state or transition updates the lifecycle diagrams in PRODUCT.md, labelled with the card id; a new card goes in the card table and the context map.
+- **Parts, not roles.** Name parts after what they do in the card (Approver, RequestedItems) and say who can play them; "role" stays for owner, admin and member.
 - **Scope** moves between the Now and Later columns; nothing else tracks releases.
 - **Decisions**: add one dated line per decision to the Decisions list; resolved open questions leave the Open questions list.
 
@@ -63,7 +66,7 @@ Conventions that applied to the frozen SPEC.md (kept for reading it):
 
 ## 5. Report
 
-Group by file (SPEC.md, data-model.dbml, GLOSSARY.md), one line per change, with ids. Then list anything you changed that the user didn't ask for, and any gaps still open. Keep it short.
+Group by file (PRODUCT.md, each changed card, data-model.dbml, GLOSSARY.md), one line per change, with ids. Then list anything you changed that the user didn't ask for, and any gaps still open. Keep it short.
 
 ## Committing
 
