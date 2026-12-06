@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Mobile browse and borrow</title>
+<title>Mobile borrow now</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,133 +12,173 @@
 <style>
 body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
 a{color:#1f1f1f}a:hover{color:#000}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 14px Inter,sans-serif;color:#1f1f1f;text-decoration:none;box-sizing:border-box;white-space:nowrap}
+.btn.p{background:#222;color:#fff}
+.btn.s{min-height:34px;padding:0 12px;font-size:13px}
+.btn.g{border-color:transparent}
+.btn[disabled]{border-color:#bbb;color:#6b6b6b;background:#f2f2f2}
+.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:15px Inter,sans-serif;box-sizing:border-box;width:100%;background:#fff;color:#1f1f1f}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
+.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#fff}
+.badge.off{border-style:dashed;color:#4a4a4a;border-color:#767676}
+.badge.res{background:repeating-linear-gradient(135deg,#fff 0 4px,#e4e4e4 4px 8px)}
+.badge.od{background:#222;color:#fff}
+.badge.wait{border-style:dotted;border-width:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid #eee}
+.note{border:1.5px dashed #9a9a9a;border-radius:8px;padding:12px 14px;font-size:13px;color:#5c5c5c;line-height:1.5}
+.hl{border:2px solid #222;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.5;background:repeating-linear-gradient(135deg,#fff 0 6px,#f1f1f1 6px 12px)}
+.lb{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5c5c5c}
 .cap{display:flex;flex-direction:column;gap:6px;width:360px}
 .cap h2{margin:0;font-size:16px;font-weight:700}
 .ph{width:360px;height:740px;border:2px solid #222;border-radius:28px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 .bar{height:56px;border-bottom:1.5px solid #ddd;display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:700;font-size:17px;flex-shrink:0}
+.bar a{text-decoration:none}
 .tabs{height:64px;border-top:1.5px solid #ddd;display:flex;flex-shrink:0;margin-top:auto}
 .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;text-decoration:none;color:#5c5c5c}
 .tabs a.on{color:#1f1f1f;font-weight:700}
 .ico{width:22px;height:22px;border:1.8px solid currentColor;border-radius:6px}
-.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 15px Inter,sans-serif;color:#1f1f1f;text-decoration:none}
-.btn.p{background:#222;color:#fff}
-.btn[disabled]{border-color:#bbb;color:#767676;background:#f2f2f2}
-.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:15px Inter,sans-serif;box-sizing:border-box;width:100%}
-.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px}
-.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px}
-.mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
-.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
-.badge{font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap}
-.badge.off{border-style:dashed;color:#5c5c5c;border-color:#767676}
-.row{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #eee;text-decoration:none;color:inherit}
+.bd{padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.row{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;text-decoration:none;color:inherit}
 .chip{font-size:13px;border:1.5px solid #9a9a9a;border-radius:999px;padding:6px 12px;white-space:nowrap;background:#fff}
 .chip.on{background:#222;color:#fff;border-color:#222}
-.kv{display:flex;justify-content:space-between;font-size:14px;padding:10px 0;border-bottom:1px solid #eee}
+.seg{display:flex;margin:12px 16px 4px;border:1.5px solid #222;border-radius:8px;overflow:hidden;flex-shrink:0}
+.seg a{flex:1;text-align:center;padding:9px;font-size:14px;font-weight:600;text-decoration:none}
+.seg a.on{background:#222;color:#fff}
+.card{border:1.5px solid #9a9a9a;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:11px 16px;border-bottom:1px solid #eee;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px;text-align:center}
+.cal span{padding:6px 0;border-radius:6px}
+.cal .h{font-weight:700;color:#5c5c5c}
+.cal .x{color:#9a9a9a;text-decoration:line-through}
+.cal .r{background:repeating-linear-gradient(135deg,#fff 0 3px,#d6d6d6 3px 6px);border:1px solid #9a9a9a}
+.cal .l{background:#555;color:#fff}
+.cal .s{background:#222;color:#fff;font-weight:700}
+.cal .t{outline:2px solid #222}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:12px}
 </style>
 </helmet>
-<div style="width:2040px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
-
+<div style="width:2440px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center"><h2>1 · Browse</h2><span class="tag">E-12</span></div>
-<p class="mut">Landing page for members. On-loan items stay listed, no borrower name.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>1 · Scan stickers</h2></div>
+<p class="mut">In the equipment room: gather the items, scan each QR sticker. Items without one: Pick from list.</p>
 <div class="ph">
-<div class="bar">Equipment</div>
-<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #eee">
-<label for="s1" class="mut" style="font-size:12px">Search by name</label>
-<input id="s1" class="in" placeholder="Search equipment">
-<div style="display:flex;gap:8px;overflow:hidden"><span class="chip on">All</span><span class="chip">Camera</span><span class="chip">Audio</span><span class="chip">Lighting</span></div>
-<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" checked> Only show available</label>
-</div>
-<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Sony A7 III</div><div class="mut" style="font-size:13px">Camera</div></div><span class="badge">Available</span></a>
-<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Zoom H6 recorder</div><div class="mut" style="font-size:13px">Audio</div></div><span class="badge">Available</span></a>
-<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Aputure 120d</div><div class="mut" style="font-size:13px">Lighting</div></div><span class="badge off">On loan</span></a>
-<a class="row" href="#"><div class="img" style="width:56px;height:56px">photo</div><div style="flex:1;min-width:0"><div style="font-weight:600">Rode NTG3</div><div class="mut" style="font-size:13px">Audio</div></div><span class="badge">Available</span></a>
-<div style="padding:8px 16px"><span class="new">NEW</span> <span class="mut" style="font-size:12px">"Only available" toggle + category chips: spec has search only</span></div>
-<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
-</div>
-</div>
 
-<div class="cap">
-<div style="display:flex;gap:6px;align-items:center"><h2>2 · Item page · available</h2><span class="tag">E-13</span></div>
-<p class="mut">One tap. No due date in v1.</p>
-<div class="ph">
-<div class="bar"><a href="#" aria-label="Back" style="text-decoration:none">←</a>Item</div>
-<div style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
-<div class="img" style="height:180px">photo placeholder</div>
-<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:22px">Sony A7 III</h1><span class="badge">Available</span></div>
-<div>
-<div class="kv"><span class="mut">Category</span><span>Camera</span></div>
-<div class="kv"><span class="mut">Asset tag</span><span>CAM-004</span></div>
-<div class="kv"><span class="mut">Kept at</span><span>Cabinet B, shelf 2</span></div>
+<div class="bar"><a href="#" aria-label="Back">←</a>Borrow now</div>
+<div class="bd">
+<div style="height:300px;background:#3a3a3a;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;flex-shrink:0">
+<div style="width:150px;height:150px;border:3px solid #fff;border-radius:14px;display:flex;align-items:center;justify-content:center"><svg width="90" height="90" viewBox="0 0 21 21" aria-hidden="true"><rect width="21" height="21" fill="#fff"></rect><g fill="#222"><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z"></path><path d="M9 0h2v2H9zM9 4h3v2H9zM12 8h2v3h-2zM8 9h3v2H8zM15 9h2v2h-2zM18 8h3v2h-3zM9 13h2v4H9zM12 14h3v2h-3zM16 13h2v3h-2zM14 18h3v3h-3zM19 17h2v4h-2zM11 18h2v3h-2z"></path></g><g fill="#fff"><path d="M1 1h5v5H1zM15 1h5v5h-5zM1 15h5v5H1z"></path></g><g fill="#222"><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z"></path></g></svg></div>
+<span style="font-size:14px">Point the camera at a QR sticker</span>
 </div>
-<p class="mut" style="font-size:13px">Body, 28–70 mm lens, 2 batteries, charger, SD card.</p>
-<button class="btn p" type="button" style="margin-top:auto">Borrow</button>
+<div role="status" style="background:#222;color:#fff;border-radius:8px;padding:10px 12px;font-size:14px">Added Rode NTG3</div>
+<div class="sec">In this request (2)</div>
+<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><strong>Sony A7 III</strong><div class="mut" style="font-size:13px">CAM-005</div></div><button class="btn s g" type="button" aria-label="Remove Sony A7 III">Remove</button></div>
+<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><strong>Rode NTG3</strong><div class="mut" style="font-size:13px">AUD-002</div></div><button class="btn s g" type="button" aria-label="Remove Rode NTG3">Remove</button></div>
+<div style="margin-top:auto;display:flex;gap:8px"><a class="btn" href="#" style="flex:1">Pick from list</a><a class="btn p" href="#" style="flex:1">Review (2)</a></div>
 </div>
-<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center"><h2>3 · Borrowed</h2><span class="tag">E-15</span></div>
-<p class="mut">Confirmation: item, date, where to return it.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>2 · Overview</h2><span class="tag">C11</span><span class="tag">R1</span></div>
+<p class="mut">Unavailable items are blocked and say why; a later reservation is highlighted.</p>
 <div class="ph">
-<div class="bar">Borrowed</div>
-<div style="padding:24px 16px;display:flex;flex-direction:column;gap:16px;flex:1">
-<div style="width:64px;height:64px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2"><path d="m5 12 5 5 9-10"></path></svg></div>
-<h1 style="margin:0;font-size:24px">You've borrowed Sony A7 III</h1>
-<div>
-<div class="kv"><span class="mut">Asset tag</span><span>CAM-004</span></div>
-<div class="kv"><span class="mut">Borrowed</span><span>5 Dec 2026, 14:32</span></div>
+
+<div class="bar"><a href="#" aria-label="Back">←</a>Loan request</div>
+<div class="bd" style="gap:10px">
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Sony A7 III</strong><div class="mut" style="font-size:13px">CAM-005 · max 7 days</div></div><span class="badge">Available</span></div></div>
+<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Rode NTG3</strong><div class="mut" style="font-size:13px">AUD-002 · max 14 days</div></div><span class="badge">Available</span></div>
+<div class="hl" style="padding:8px 10px"><strong>Reserved from Mon 14 Dec, 09:00.</strong> Your due date must be before then.</div></div>
+<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Aputure 120d</strong><div style="font-size:13px">LGT-007 · can't be added</div></div><span class="badge off">On loan</span></div></div>
+<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Zoom H6 recorder</strong><div style="font-size:13px">AUD-011 · reserved by someone else now</div></div><span class="badge res">Reserved</span></div></div>
+<div class="note" style="padding:8px 10px">Your own started reservation: "You reserved this. <a href="#">Collect it instead</a>" (C13).</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn" href="#">Add more items</a><a class="btn p" href="#">Choose due date</a></div>
 </div>
-<div style="border:1.5px solid #222;border-radius:8px;padding:14px"><div style="font-size:13px;font-weight:600">Return it to</div><div style="font-size:18px;font-weight:700;margin-top:4px">Cabinet B, shelf 2</div></div>
-<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px"><a class="btn p" href="#">Go to My loans</a><a class="btn" href="#">Back to equipment</a></div>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>3 · Due date</h2><span class="tag">C11</span><span class="tag">R5</span></div>
+<p class="mut">The latest due date is the earliest of the items' max loan periods and their next reservation.</p>
+<div class="ph">
+
+<div class="bar"><a href="#" aria-label="Back">←</a>Due date</div>
+<div class="bd">
+<div class="hl"><strong>Latest: Mon 14 Dec, 08:59</strong><br>Rode NTG3 is reserved from Mon 14 Dec, 09:00. (Sony A7 III's 7-day max would allow Wed 16 Dec.)</div>
+<div class="cal" aria-label="December 2026">
+<span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>
+<span class="x">7</span><span class="x">8</span><span class="t">9</span><span>10</span><span>11</span><span class="s">12</span><span>13</span>
+<span>14</span><span class="x">15</span><span class="x">16</span><span class="x">17</span><span class="x">18</span><span class="x">19</span><span class="x">20</span>
+</div>
+<div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label class="lb" for="dd">Date</label><input id="dd" class="in" value="Sat 12 Dec"></div><div class="fld" style="width:110px"><label class="lb" for="dt">Time</label><input id="dt" class="in" value="17:00"></div></div>
+<p class="mut" style="font-size:13px">Times are in Europe/Copenhagen, the account's time zone.</p>
+<a class="btn p" href="#" style="margin-top:auto">Send loan request</a>
+</div>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>4 · Request sent</h2><span class="tag">C11</span><span class="tag">C15</span></div>
+<p class="mut">Nothing is held until an admin approves. The borrower can cancel while it waits.</p>
+<div class="ph">
+
+<div class="bar">Request sent</div>
+<div class="bd" style="gap:14px">
+<div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+<h1 style="margin:0;font-size:23px">Waiting for an admin</h1>
+<p class="mut">An admin approves or rejects the whole request. You'll get an email, and it shows in My loans.</p>
+<div class="card"><div class="kv" style="padding-top:0"><span class="mut">Items</span><span>Sony A7 III, Rode NTG3</span></div><div class="kv"><span class="mut">Due</span><span>Sat 12 Dec, 17:00</span></div><div class="kv" style="border:0;padding-bottom:0"><span class="mut">Status</span><span class="badge wait">Waiting for approval</span></div></div>
+<div class="note">Items aren't held while you wait. If someone else's request is approved first, yours is rejected.</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Go to My loans</a><button class="btn g" type="button">Cancel request</button></div>
 </div>
 <nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center"><h2>4 · Someone beat you</h2><span class="tag">E-14</span><span class="tag">E-22</span></div>
-<p class="mut">Race lost: page refreshes to On loan, message on top.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>5 · Receipt</h2><span class="tag">C16</span><span class="tag">R2</span></div>
+<p class="mut">Shown when the request is approved, and emailed.</p>
 <div class="ph">
-<div class="bar"><a href="#" aria-label="Back" style="text-decoration:none">←</a>Item</div>
-<div role="alert" style="margin:12px 16px 0;border:2px solid #222;border-radius:8px;padding:12px;display:flex;gap:10px"><strong aria-hidden="true">!</strong><div><strong>Just borrowed by someone else</strong><p class="mut" style="font-size:13px">This item is no longer available.</p></div></div>
-<div style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
-<div class="img" style="height:140px">photo placeholder</div>
-<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:22px">Sony A7 III</h1><span class="badge off">On loan</span></div>
-<div>
-<div class="kv"><span class="mut">Category</span><span>Camera</span></div>
-<div class="kv"><span class="mut">Asset tag</span><span>CAM-004</span></div>
+
+<div class="bar">Receipt</div>
+<div class="bd" style="gap:12px">
+<div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></div>
+<h1 style="margin:0;font-size:23px">You're borrowing 2 items</h1>
+<div><div class="kv"><span class="mut">Due</span><strong>Sat 12 Dec, 17:00</strong></div><div class="kv"><span class="mut">Approved by</span><span>Jonas Berg</span></div><div class="kv"><span class="mut">Approved</span><span>Wed 9 Dec, 14:41</span></div></div>
+<div class="sec">Return each item to</div>
+<div class="card" style="border:2px solid #222"><strong>Sony A7 III <span class="mut" style="font-size:13px;font-weight:400">CAM-005</span></strong><span style="font-size:16px;font-weight:700">Cabinet B, shelf 2</span></div>
+<div class="card" style="border:2px solid #222"><strong>Rode NTG3 <span class="mut" style="font-size:13px;font-weight:400">AUD-002</span></strong><span style="font-size:16px;font-weight:700">Cabinet A, shelf 1</span></div>
+<p class="mut" style="font-size:13px">A copy is in your email.</p>
+<a class="btn p" href="#" style="margin-top:auto">Go to My loans</a>
 </div>
-<button class="btn" type="button" disabled style="margin-top:auto">Not available</button>
-<a class="btn" href="#" style="border-color:transparent">See other cameras</a>
-</div>
-<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center"><h2>5 · Item I'm borrowing</h2><span class="new">NEW</span></div>
-<p class="mut">Not in spec: opening an item you hold. Offer Return here?</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>6 · Rejected</h2><span class="tag">C16</span></div>
+<p class="mut">Rejected as a whole, with the admin's reason if they gave one. Also emailed.</p>
 <div class="ph">
-<div class="bar"><a href="#" aria-label="Back" style="text-decoration:none">←</a>Item</div>
-<div style="padding:16px;display:flex;flex-direction:column;gap:14px;flex:1">
-<div class="img" style="height:180px">photo placeholder</div>
-<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:22px">Zoom H6 recorder</h1><span class="badge">You have this</span></div>
-<div>
-<div class="kv"><span class="mut">Asset tag</span><span>AUD-011</span></div>
-<div class="kv"><span class="mut">Borrowed</span><span>2 Dec 2026</span></div>
-<div class="kv"><span class="mut">Return to</span><span>Cabinet A, shelf 1</span></div>
-</div>
-<button class="btn p" type="button" style="margin-top:auto">Return</button>
-</div>
-<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
-</div>
-</div>
 
+<div class="bar"><a href="#" aria-label="Back">←</a>Loan request</div>
+<div class="bd" style="gap:14px">
+<div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></div>
+<h1 style="margin:0;font-size:23px">Request rejected</h1>
+<div class="card" style="border:2px solid #222"><span class="sec">Reason from Jonas Berg</span><span style="font-size:15px">The NTG3 is needed for a shoot on Friday. Take the NTG2 instead.</span></div>
+<div><div class="kv"><span class="mut">Items</span><span>Sony A7 III, Rode NTG3</span></div><div class="kv"><span class="mut">Sent</span><span>Wed 9 Dec, 14:30</span></div></div>
+<p class="mut" style="font-size:13px">No loans were created. You can send a new request.</p>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Start a new request</a><a class="btn g" href="#">Back to My loans</a></div>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2040,"height":920}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2440,"height":920}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

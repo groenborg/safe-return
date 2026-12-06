@@ -12,64 +12,90 @@
 <style>
 body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
 a{color:#1f1f1f}a:hover{color:#000}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 14px Inter,sans-serif;color:#1f1f1f;text-decoration:none;box-sizing:border-box;white-space:nowrap}
+.btn.p{background:#222;color:#fff}
+.btn.s{min-height:34px;padding:0 12px;font-size:13px}
+.btn.g{border-color:transparent}
+.btn[disabled]{border-color:#bbb;color:#6b6b6b;background:#f2f2f2}
+.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:15px Inter,sans-serif;box-sizing:border-box;width:100%;background:#fff;color:#1f1f1f}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
+.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#fff}
+.badge.off{border-style:dashed;color:#4a4a4a;border-color:#767676}
+.badge.res{background:repeating-linear-gradient(135deg,#fff 0 4px,#e4e4e4 4px 8px)}
+.badge.od{background:#222;color:#fff}
+.badge.wait{border-style:dotted;border-width:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid #eee}
+.note{border:1.5px dashed #9a9a9a;border-radius:8px;padding:12px 14px;font-size:13px;color:#5c5c5c;line-height:1.5}
+.hl{border:2px solid #222;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.5;background:repeating-linear-gradient(135deg,#fff 0 6px,#f1f1f1 6px 12px)}
+.lb{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5c5c5c}
 .col{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
 .hd{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding-bottom:8px;border-bottom:2px solid #222}
 .sc{border:1.5px solid #9a9a9a;border-radius:8px;padding:10px 12px;background:#fff;font-size:14px;display:flex;flex-direction:column;gap:4px}
 .sc b{font-weight:600}
 .st{font-size:12px;color:#5c5c5c;line-height:1.45}
-.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px;align-self:flex-start}
-.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px;align-self:flex-start}
+.sc .tag,.sc .new{align-self:flex-start}
 .sc.n{border-style:dashed;border-color:#c2410c}
+.sc.k{border:2px solid #222}
 </style>
 </helmet>
-<div style="width:1600px;height:1000px;box-sizing:border-box;padding:56px;display:flex;flex-direction:column;gap:28px;background:#fafafa">
+<div style="width:1600px;height:1100px;box-sizing:border-box;padding:56px;display:flex;flex-direction:column;gap:28px;background:#fafafa">
 <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
 <div>
 <h1 style="margin:0;font-size:40px;font-weight:700">Safe Return v1 — sitemap &amp; user flows</h1>
-<p style="margin:8px 0 0;font-size:16px;color:#5c5c5c">Essential scope only. Every screen lists the requirements it covers. Dashed boxes are flows the spec implies but doesn't describe; I've mapped them.</p>
+<p style="margin:8px 0 0;font-size:16px;color:#5c5c5c">Follows PRODUCT.md and its context cards (C01–C24). Every loan and every return passes through an admin. Tags name the card each flow comes from.</p>
 </div>
 <div style="display:flex;gap:12px;align-items:center;font-size:13px">
-<span class="tag">E-xx</span><span>requirement</span>
-<span class="new">NEW</span><span>not in spec yet</span>
+<span class="tag">Cxx</span><span>context card</span>
+<span class="new">NEW</span><span>not in PRODUCT.md yet</span>
 </div>
 </div>
 <div style="display:flex;gap:24px;flex:1">
 <div class="col">
 <div class="hd">Signed out</div>
-<div class="sc"><b>Sign in</b><span class="st">Email → "Check your email" → magic link opens app</span><span class="tag">E-20</span></div>
-<div class="sc"><b>Accept invitation</b><span class="st">Link → name + phone → signed in → Browse</span><span class="tag">E-02 E-37</span></div>
-<div class="sc"><b>Accept sign-up invitation</b><span class="st">CLI creates unconfirmed account → link → organisation, name, phone → account confirmed, you're owner → empty Equipment</span><span class="tag">E-31 E-38</span></div>
-<div class="sc"><b>Dead links</b><span class="st">Invitation → "Ask an admin" · Sign-in → back to sign-in for a new link · Sign-up → dead end, no actions</span><span class="tag">E-37</span></div>
-<div class="sc n"><span class="new">NEW</span><b>Deactivated / deleted account at sign-in</b><span class="st">What does the person see?</span></div>
+<div class="sc "><b>Sign in</b><span class="st">Email → "Check your email" → magic link opens app</span><span><span class="tag">C02</span></span></div>
+<div class="sc "><b>Accept invitation</b><span class="st">Link → name + phone → signed in → Browse</span><span><span class="tag">C03</span></span></div>
+<div class="sc "><b>Accept sign-up invitation</b><span class="st">CLI creates unconfirmed account → link → organisation, name, phone → account confirmed, you're owner → empty Equipment</span><span><span class="tag">C01</span></span></div>
+<div class="sc "><b>Dead links</b><span class="st">Invitation → "Ask an admin" · Sign-in → back to sign-in for a new link · Sign-up → dead end, no actions</span><span><span class="tag">C01</span> <span class="tag">C02</span> <span class="tag">C03</span></span></div>
+<div class="sc n"><b>Deactivated / deleted account at sign-in</b><span class="st">What does the person see? PRODUCT.md open question 3</span><span><span class="new">OPEN</span></span></div>
 </div>
 <div class="col">
-<div class="hd">Every user (member+)</div>
-<div class="sc"><b>Browse</b><span class="st">Search, category filter → item page</span><span class="tag">E-12</span></div>
-<div class="sc"><b>Item page → Borrow</b><span class="st">Borrow → confirmation (where to return). Race → "Just borrowed by someone else"</span><span class="tag">E-13 E-14 E-15</span></div>
-<div class="sc"><b>My loans</b><span class="st">Current · History tabs. Return → confirm + optional note → History</span><span class="tag">E-16 E-17 E-18</span></div>
-<div class="sc n"><span class="new">NEW</span><b>Profile &amp; sign out</b><span class="st">Edit own name / phone? Sign out. Not in spec.</span></div>
-<div class="sc n"><span class="new">NEW</span><b>Empty states</b><span class="st">No items yet · no loans yet · no search results</span></div>
+<div class="hd">Every user · borrow</div>
+<div class="sc k"><b>Borrow now</b><span class="st">Scan stickers or pick from list → overview (blocked items, later reservation highlighted) → due date (capped) → send loan request → pending → receipt or rejection</span><span><span class="tag">C11</span> <span class="tag">C15</span></span></div>
+<div class="sc "><b>Reserve</b><span class="st">Item page with availability calendar → pick start and end → reserved, no approval</span><span><span class="tag">C12</span></span></div>
+<div class="sc "><b>Collect a reservation</b><span class="st">From its start: Collect → loan request (due = end) → admin approves → receipt. Expires 2 h after start with no request; waits while one is pending or an item is not back</span><span><span class="tag">C13</span> <span class="tag">C23</span></span></div>
+<div class="sc "><b>Verify at pick-up</b><span class="st">Loan an admin created → Verify in My loans the same day, else cancelled at midnight</span><span><span class="tag">C18</span> <span class="tag">C19</span></span></div>
+<div class="sc "><b>My loans</b><span class="st">Current: pick up today, on loan (due, overdue), handed back, requests, reservations · History</span><span><span class="tag">C14</span> <span class="tag">C24</span></span></div>
+<div class="sc "><b>Hand back</b><span class="st">Return → put back at storage location → "Awaiting admin check" until an admin approves</span><span><span class="tag">C20</span></span></div>
+<div class="sc n"><b>Me: profile &amp; sign out</b><span class="st">Not in PRODUCT.md</span><span><span class="new">NEW</span></span></div>
 </div>
 <div class="col">
 <div class="hd">Admin (+ owner)</div>
-<div class="sc"><b>Equipment list</b><span class="st">Search, category + status filter, Add item → form</span><span class="tag">E-05 E-07 E-08</span></div>
-<div class="sc"><b>Item detail</b><span class="st">Fields, borrower → user, loan history, audit, Edit, Archive, Mark returned</span><span class="tag">E-06 E-09–E-11 E-23</span></div>
-<div class="sc"><b>Users</b><span class="st">Pending invitations (Resend, Revoke) · user list → user detail · Invite</span><span class="tag">E-01 E-02 E-37</span></div>
-<div class="sc"><b>User detail</b><span class="st">Current loans (Mark returned), loan history, Edit, Deactivate / Reactivate, role</span><span class="tag">E-03 E-04 E-06 E-34</span></div>
-<div class="sc n"><span class="new">NEW</span><b>Archived items</b><span class="st">No way back in spec. Unarchive? View archived?</span></div>
+<div class="sc k"><b>Requests queue</b><span class="st">Approve or reject whole requests; re-check at approval; optional reason</span><span><span class="tag">C16</span></span></div>
+<div class="sc k"><b>Returns queue</b><span class="st">Approve handed-back returns; flags a waiting reservation</span><span><span class="tag">C21</span></span></div>
+<div class="sc "><b>Equipment list</b><span class="st">All 6 statuses incl. the Overdue filter, borrower, due, next reservation · Add item · QR stickers</span><span><span class="tag">C08</span> <span class="tag">C24</span></span></div>
+<div class="sc "><b>Item detail</b><span class="st">Fields incl. max loan period, availability calendar, current loan (Mark returned), reservations (Cancel), QR sticker, loan history, audit trail, Archive</span><span><span class="tag">C10</span> <span class="tag">C22</span> <span class="tag">R21</span></span></div>
+<div class="sc "><b>QR stickers</b><span class="st">Search, category → select items → print on A4 sheets or download PDF</span><span><span class="tag">C09</span></span></div>
+<div class="sc "><b>New loan for a user</b><span class="st">Items, borrower, due date → awaiting pick-up, items held; user verifies</span><span><span class="tag">C17</span></span></div>
+<div class="sc "><b>Calendar</b><span class="st">Timeline of items × days: loans, overdue, reservations, pick-ups, checks</span></div>
+<div class="sc "><b>Users · User detail</b><span class="st">Invitations · overdue on the user's row · current loans, requests &amp; reservations, history · Deactivate (blocked with a current loan; lists and cancels requests and reservations)</span><span><span class="tag">C03</span> <span class="tag">C04</span></span></div>
 </div>
 <div class="col">
 <div class="hd">Account settings</div>
-<div class="sc"><b>General</b><span class="st">Account name, time zone (admin+)</span><span class="tag">E-34 E-28</span></div>
-<div class="sc"><b>Admins</b><span class="st">Promote / demote. Owner can't be demoted</span><span class="tag">E-34 E-02</span></div>
-<div class="sc"><b>Transfer ownership</b><span class="st">Owner only → pick admin → confirm → you become admin</span><span class="tag">E-35</span></div>
-<div class="sc"><b>Delete account</b><span class="st">Owner only → type account name → everyone signed out</span><span class="tag">E-36</span></div>
-<div class="sc n"><span class="new">NEW</span><b>Promote / demote: where?</b><span class="st">Drawn on User detail and in Settings › Admins. Pick one?</span></div>
+<div class="sc "><b>General</b><span class="st">Account name, time zone (default Europe/Copenhagen; due dates, reminders, midnight cut-off)</span><span><span class="tag">C05</span></span></div>
+<div class="sc "><b>Admins</b><span class="st">Promote / demote, only here. Owner can't be demoted</span><span><span class="tag">C05</span></span></div>
+<div class="sc "><b>Transfer ownership</b><span class="st">Owner only → pick admin → confirm → you become admin</span><span><span class="tag">C06</span></span></div>
+<div class="sc "><b>Delete account</b><span class="st">Owner only → type account name → everyone signed out; operator can restore within 30 days</span><span><span class="tag">C07</span></span></div>
+<div class="sc "><b>Emails</b><span class="st">New request → admins · approved → receipt · rejected → reason · loan created → Verify · handed back → admins · item not back at reservation start · due in 24 h, overdue, daily</span><span><span class="tag">C24</span></span></div>
 </div>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1100}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

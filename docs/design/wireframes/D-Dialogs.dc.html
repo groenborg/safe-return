@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Confirm and blocked dialogs</title>
+<title>Dialogs</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,64 +12,44 @@
 <style>
 body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
 a{color:#1f1f1f}a:hover{color:#000}
-.dlg{background:#fff;border:2px solid #222;border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 #d4d4d4}
-.dlg h2{margin:0;font-size:19px}
-.lbl{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:#444}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 14px Inter,sans-serif;color:#1f1f1f;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 14px Inter,sans-serif;color:#1f1f1f;text-decoration:none;box-sizing:border-box;white-space:nowrap}
 .btn.p{background:#222;color:#fff}
-.btn[disabled]{border-color:#bbb;color:#767676;background:#f2f2f2}
-.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:14px Inter,sans-serif;box-sizing:border-box;width:100%}
-.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px}
-.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px}
+.btn.s{min-height:34px;padding:0 12px;font-size:13px}
+.btn.g{border-color:transparent}
+.btn[disabled]{border-color:#bbb;color:#6b6b6b;background:#f2f2f2}
+.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:15px Inter,sans-serif;box-sizing:border-box;width:100%;background:#fff;color:#1f1f1f}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px;white-space:nowrap}
 .mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
+.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#fff}
+.badge.off{border-style:dashed;color:#4a4a4a;border-color:#767676}
+.badge.res{background:repeating-linear-gradient(135deg,#fff 0 4px,#e4e4e4 4px 8px)}
+.badge.od{background:#222;color:#fff}
+.badge.wait{border-style:dotted;border-width:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid #eee}
+.note{border:1.5px dashed #9a9a9a;border-radius:8px;padding:12px 14px;font-size:13px;color:#5c5c5c;line-height:1.5}
+.hl{border:2px solid #222;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.5;background:repeating-linear-gradient(135deg,#fff 0 6px,#f1f1f1 6px 12px)}
+.lb{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5c5c5c}
+.dlg{background:#fff;border:2px solid #222;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 0 #d4d4d4}
+.dlg h2{margin:0;font-size:18px}
+.lbl{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:#444}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:auto}
 </style>
 </helmet>
-<div style="width:1440px;height:1000px;box-sizing:border-box;padding:40px;background:#e9e9e9;display:flex;flex-direction:column;gap:24px">
-<div><h1 style="margin:0;font-size:26px">Confirm &amp; blocked dialogs</h1><p class="mut">Modal over the screen that opens them. Blocked states explain why and link to the fix.</p></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;flex:1">
-
-<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Archive · item available <span class="tag">E-11</span></div>
-<div class="dlg" role="dialog" aria-labelledby="d1" style="flex:1"><h2 id="d1">Archive Manfrotto tripod?</h2>
-<p class="mut">It disappears from the equipment list and can't be borrowed. Its loan history stays.</p>
-<div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Archive</button></div></div></div>
-
-<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Archive · blocked, on loan <span class="tag">E-11</span></div>
-<div class="dlg" role="dialog" aria-labelledby="d2" style="flex:1"><h2 id="d2">Sony A7 III can't be archived yet</h2>
-<p class="mut"><a href="D-User.dc.html" style="color:#1f1f1f;font-weight:600">Anna Holm</a> has it (since 5 Dec 2026). It must be returned first.</p>
-<div class="acts"><button class="btn" type="button">Close</button><a class="btn p" href="#">Mark returned</a></div>
-<p class="mut" style="font-size:12px"><span class="new">NEW</span> Offer Mark returned right here?</p></div></div>
-
-<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Mark returned (admin) <span class="tag">E-06</span></div>
-<div class="dlg" role="dialog" aria-labelledby="d3" style="flex:1"><h2 id="d3">Mark Sony A7 III as returned?</h2>
-<p class="mut">Ends Anna Holm's loan now. The item becomes Available. Recorded as returned by you.</p>
-<div style="display:flex;flex-direction:column;gap:6px"><label for="n3" style="font-size:13px;font-weight:600">Note (optional)</label><input id="n3" class="in" placeholder="e.g. Handed back at the desk"></div>
-<div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Mark returned</button></div></div></div>
-
-<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Deactivate · blocked <span class="tag">E-02</span></div>
-<div class="dlg" role="dialog" aria-labelledby="d4" style="flex:1"><h2 id="d4">Anna Holm can't be deactivated yet</h2>
-<p class="mut">She has 2 current loans: Sony A7 III, Zoom H6 recorder. They must be returned first.</p>
-<p class="mut" style="font-size:13px">Owner variant: "Transfer ownership first" + link to Settings.</p>
-<div class="acts"><button class="btn" type="button">Close</button><a class="btn p" href="D-User.dc.html">View her loans</a></div></div></div>
-
-<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Transfer ownership <span class="tag">E-35</span></div>
-<div class="dlg" role="dialog" aria-labelledby="d5" style="flex:1"><h2 id="d5">Transfer ownership</h2>
-<div style="display:flex;flex-direction:column;gap:6px"><label for="n5" style="font-size:13px;font-weight:600">New owner (admins only)</label><select id="n5" class="in"><option>Jonas Berg</option></select></div>
-<p class="mut" style="font-size:13px">You'll become an admin. Only Jonas will be able to delete the account or transfer it again.</p>
-<p class="mut" style="font-size:12px"><span class="new">NEW</span> No admins yet? "Promote someone first."</p>
-<div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Transfer</button></div></div></div>
-
-<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Delete account <span class="tag">E-36</span></div>
-<div class="dlg" role="dialog" aria-labelledby="d6" style="flex:1;border-width:3px"><h2 id="d6">Delete Studio Nord?</h2>
-<p class="mut" style="font-size:13px">All 38 users lose access at once. Contact support within 30 days to restore it; after that, everything is permanently deleted.</p>
-<div style="display:flex;flex-direction:column;gap:6px"><label for="n6" style="font-size:13px;font-weight:600">Type <strong>Studio Nord</strong> to confirm</label><input id="n6" class="in" value="Studio No"></div>
-<div class="acts"><button class="btn" type="button">Cancel</button><button class="btn" type="button" disabled>Delete account</button></div>
-<p class="mut" style="font-size:12px"><span class="new">NEW</span> How do people reach the operator to restore? Email shown?</p></div></div>
-
-</div>
-</div>
+<div style="width:1440px;height:1300px;box-sizing:border-box;padding:40px;background:#e9e9e9;display:flex;flex-direction:column;gap:24px"><div><h1 style="margin:0;font-size:26px">Confirm &amp; blocked dialogs</h1><p class="mut">Modal over the screen that opens them. Blocked states explain why and link to the fix.</p></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:28px;flex:1"><div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Reject loan request <span class="tag">C16</span></div><div class="dlg" role="dialog" aria-labelledby="d1" style="flex:1;"><h2 id="d1">Reject Anna Holm's request?</h2><p class="mut">Sony A7 III, Rode NTG3 · due Sat 12 Dec. No loans are created.</p><div class="fld"><label class="lb" for="n1">Reason (optional, sent to Anna)</label><textarea id="n1" rows="3" style="border:1.5px solid #9a9a9a;border-radius:8px;padding:10px;font:14px Inter,sans-serif">The NTG3 is needed for a shoot on Friday. Take the NTG2 instead.</textarea></div><div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Reject request</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Mark returned (admin) <span class="tag">C22</span></div><div class="dlg" role="dialog" aria-labelledby="d2" style="flex:1;"><h2 id="d2">Mark Zoom H6 recorder as returned?</h2><p class="mut">Ends Jonas Berg's loan now. Counts as approving the return. The item becomes Available, or Reserved if a reservation has started.</p><div class="fld"><label class="lb" for="n2">Note (optional)</label><input id="n2" class="in" placeholder="e.g. Handed back at the desk"></div><div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Mark returned</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Cancel reservation <span class="tag">C14</span></div><div class="dlg" role="dialog" aria-labelledby="d3" style="flex:1;"><h2 id="d3">Cancel Ben Kofod's reservation?</h2><p class="mut">Sony A7 III, Mon 14 Dec 09:00 → Fri 18 Dec 09:00. Ben is emailed and the dates are freed.</p><p class="mut" style="font-size:12px">Users cancel their own reservations from My loans with the same dialog.</p><div class="acts"><button class="btn" type="button">Keep it</button><button class="btn p" type="button">Cancel reservation</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Archive · item free <span class="tag">C10</span></div><div class="dlg" role="dialog" aria-labelledby="d4" style="flex:1;"><h2 id="d4">Archive Manfrotto tripod?</h2><p class="mut">It disappears from lists and can't be borrowed or reserved. Its loan history stays.</p><div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Archive</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Archive · blocked <span class="tag">C10</span></div><div class="dlg" role="dialog" aria-labelledby="d5" style="flex:1;"><h2 id="d5">Sony A7 III can't be archived yet</h2><p class="mut"><a href="D-User.dc.html" style="color:#1f1f1f;font-weight:600">Anna Holm</a> has it (due Sat 12 Dec). It's also reserved by Ben Kofod (14–18 Dec) and Sara Iversen (28–31 Dec).</p><div class="note" style="padding:8px 10px">Awaiting check variant: "Anna Holm has handed it back" + link to the Returns queue.</div><div class="acts"><button class="btn" type="button">Close</button><a class="btn p" href="D-Item.dc.html">Open item</a></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Cancel a loan awaiting pick-up <span class="tag">C19</span></div><div class="dlg" role="dialog" aria-labelledby="d6" style="flex:1;"><h2 id="d6">Cancel Anna Holm's loan?</h2><p class="mut">Manfrotto tripod, not yet verified. The item is freed and Anna is told. Unverified loans are cancelled at midnight anyway.</p><div class="acts"><button class="btn" type="button">Keep it</button><button class="btn p" type="button">Cancel loan</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Deactivate <span class="tag">C04</span></div><div class="dlg" role="dialog" aria-labelledby="d7" style="flex:1;"><h2 id="d7">Deactivate Sara Iversen?</h2><p class="mut" style="font-size:13px">This cancels and frees:</p><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6"><li>Loan request: Aputure 120d, DJI RS 3 gimbal</li><li>Reservation: Sony A7 III, 28–31 Dec</li></ul><p class="mut" style="font-size:13px">She's signed out everywhere. Her loan history is kept and you can reactivate her later.</p><div class="note" style="padding:8px 10px">Blocked: "Anna Holm has a current loan: Sony A7 III." · Owner: "Transfer ownership first."</div><div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Deactivate</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Transfer ownership <span class="tag">C06</span></div><div class="dlg" role="dialog" aria-labelledby="d8" style="flex:1;"><h2 id="d8">Transfer ownership</h2><div class="fld"><label class="lb" for="n8">New owner (admins only)</label><select id="n8" class="in"><option>Jonas Berg</option></select></div><p class="mut" style="font-size:13px">You'll become an admin. Only Jonas will be able to delete the account or transfer it again.</p><p class="mut" style="font-size:12px">No other admin yet: "Promote someone first" + link to Admins.</p><div class="acts"><button class="btn" type="button">Cancel</button><button class="btn p" type="button">Transfer</button></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">Delete account <span class="tag">C07</span></div><div class="dlg" role="dialog" aria-labelledby="d9" style="flex:1;border-width:3px"><h2 id="d9">Delete Studio Nord?</h2><p class="mut" style="font-size:13px">All 38 users lose access at once. It can be restored on request within 30 days; after that, everything is permanently deleted.</p><p class="mut" style="font-size:12px"><span class="new">OPEN</span> How do people ask for a restore? (open question 5)</p><div class="fld"><label class="lb" for="n9">Type <strong>Studio Nord</strong> to confirm</label><input id="n9" class="in" value="Studio No"></div><div class="acts"><button class="btn" type="button">Cancel</button><button class="btn" type="button" disabled>Delete account</button></div></div></div></div></div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

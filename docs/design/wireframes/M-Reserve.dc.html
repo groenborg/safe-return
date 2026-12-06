@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile reserve and collect</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
+a{color:#1f1f1f}a:hover{color:#000}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 14px Inter,sans-serif;color:#1f1f1f;text-decoration:none;box-sizing:border-box;white-space:nowrap}
+.btn.p{background:#222;color:#fff}
+.btn.s{min-height:34px;padding:0 12px;font-size:13px}
+.btn.g{border-color:transparent}
+.btn[disabled]{border-color:#bbb;color:#6b6b6b;background:#f2f2f2}
+.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:15px Inter,sans-serif;box-sizing:border-box;width:100%;background:#fff;color:#1f1f1f}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
+.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#fff}
+.badge.off{border-style:dashed;color:#4a4a4a;border-color:#767676}
+.badge.res{background:repeating-linear-gradient(135deg,#fff 0 4px,#e4e4e4 4px 8px)}
+.badge.od{background:#222;color:#fff}
+.badge.wait{border-style:dotted;border-width:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid #eee}
+.note{border:1.5px dashed #9a9a9a;border-radius:8px;padding:12px 14px;font-size:13px;color:#5c5c5c;line-height:1.5}
+.hl{border:2px solid #222;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.5;background:repeating-linear-gradient(135deg,#fff 0 6px,#f1f1f1 6px 12px)}
+.lb{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5c5c5c}
+.cap{display:flex;flex-direction:column;gap:6px;width:360px}
+.cap h2{margin:0;font-size:16px;font-weight:700}
+.ph{width:360px;height:740px;border:2px solid #222;border-radius:28px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.bar{height:56px;border-bottom:1.5px solid #ddd;display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:700;font-size:17px;flex-shrink:0}
+.bar a{text-decoration:none}
+.tabs{height:64px;border-top:1.5px solid #ddd;display:flex;flex-shrink:0;margin-top:auto}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;text-decoration:none;color:#5c5c5c}
+.tabs a.on{color:#1f1f1f;font-weight:700}
+.ico{width:22px;height:22px;border:1.8px solid currentColor;border-radius:6px}
+.bd{padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.row{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;text-decoration:none;color:inherit}
+.chip{font-size:13px;border:1.5px solid #9a9a9a;border-radius:999px;padding:6px 12px;white-space:nowrap;background:#fff}
+.chip.on{background:#222;color:#fff;border-color:#222}
+.seg{display:flex;margin:12px 16px 4px;border:1.5px solid #222;border-radius:8px;overflow:hidden;flex-shrink:0}
+.seg a{flex:1;text-align:center;padding:9px;font-size:14px;font-weight:600;text-decoration:none}
+.seg a.on{background:#222;color:#fff}
+.card{border:1.5px solid #9a9a9a;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:11px 16px;border-bottom:1px solid #eee;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px;text-align:center}
+.cal span{padding:6px 0;border-radius:6px}
+.cal .h{font-weight:700;color:#5c5c5c}
+.cal .x{color:#9a9a9a;text-decoration:line-through}
+.cal .r{background:repeating-linear-gradient(135deg,#fff 0 3px,#d6d6d6 3px 6px);border:1px solid #9a9a9a}
+.cal .l{background:#555;color:#fff}
+.cal .s{background:#222;color:#fff;font-weight:700}
+.cal .t{outline:2px solid #222}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:12px}
+</style>
+</helmet>
+<div style="width:2040px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>1 · Item page</h2><span class="tag">C12</span></div>
+<p class="mut">From Browse or a scanned sticker. The calendar shows when it's free.</p>
+<div class="ph">
+
+<div class="bar"><a href="#" aria-label="Back">←</a>Item</div>
+<div class="bd" style="gap:10px">
+<div class="img" style="height:110px">photo placeholder</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:21px">Sony A7 III</h1><span class="badge">Available</span></div>
+<div><div class="kv"><span class="mut">Asset tag</span><span>CAM-004</span></div><div class="kv"><span class="mut">Kept at</span><span>Cabinet B, shelf 2</span></div><div class="kv"><span class="mut">Max loan period</span><span>14 days</span></div></div>
+<div class="sec">Availability · December</div>
+<div class="cal">
+<span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>
+<span class="x">7</span><span class="x">8</span><span class="t">9</span><span>10</span><span>11</span><span>12</span><span>13</span>
+<span class="r">14</span><span class="r">15</span><span class="r">16</span><span class="r">17</span><span class="r">18</span><span>19</span><span>20</span>
+</div>
+<p class="mut" style="font-size:12px">Hatched = reserved (14–18 Dec)</p>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Borrow now</a><a class="btn" href="#">Reserve for later</a></div>
+</div>
+<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>2 · Pick dates</h2><span class="tag">C12</span></div>
+<p class="mut">Start in the future; length up to the shortest max loan period; no overlaps.</p>
+<div class="ph">
+
+<div class="bar"><a href="#" aria-label="Back">←</a>Reserve</div>
+<div class="bd" style="gap:10px">
+<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><strong>Sony A7 III</strong><div class="mut" style="font-size:13px">CAM-004 · max 14 days</div></div><a class="btn s g" href="#">+ Add item</a></div>
+<div class="cal">
+<span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>
+<span class="r">14</span><span class="r">15</span><span class="r">16</span><span class="r">17</span><span class="r">18</span><span class="s">19</span><span class="l">20</span>
+<span class="l">21</span><span class="l">22</span><span class="s">23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+</div>
+<div style="display:flex;gap:8px"><div class="fld" style="flex:1"><label class="lb" for="rs">Start</label><input id="rs" class="in" value="Sat 19 Dec, 09:00"></div></div>
+<div style="display:flex;gap:8px"><div class="fld" style="flex:1"><label class="lb" for="re">End</label><input id="re" class="in" value="Wed 23 Dec, 17:00"></div></div>
+<p class="mut" style="font-size:13px">4 days 8 hours · up to 14 days allowed</p>
+<div class="note" style="padding:8px 10px">Refused variants: "Sony A7 III is already reserved 14–18 Dec." · "Too long: up to 14 days, until Sat 2 Jan 09:00."</div>
+<a class="btn p" href="#" style="margin-top:auto">Reserve</a>
+</div>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>3 · Reserved</h2><span class="tag">C12</span><span class="tag">C14</span><span class="tag">C23</span></div>
+<p class="mut">No approval. To pick up, send a collecting request within 2 hours of the start.</p>
+<div class="ph">
+
+<div class="bar">Reserved</div>
+<div class="bd" style="gap:12px">
+<div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></div>
+<h1 style="margin:0;font-size:23px">Sony A7 III is reserved</h1>
+<div><div class="kv"><span class="mut">From</span><strong>Sat 19 Dec, 09:00</strong></div><div class="kv"><span class="mut">To (due date)</span><strong>Wed 23 Dec, 17:00</strong></div></div>
+<div class="hl"><strong>Collect it Sat 19 Dec between 09:00 and 11:00.</strong> In the equipment room, open the reservation and tap Collect. If you don't, it expires and the item is freed.</div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Go to My loans</a><button class="btn g" type="button">Cancel reservation</button></div>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>4 · Collect</h2><span class="tag">C13</span><span class="tag">C15</span></div>
+<p class="mut">Collect sends a loan request with the reservation's end as the due date; an admin approves it.</p>
+<div class="ph">
+
+<div class="bar">My loans</div>
+<div class="seg" role="tablist"><a class="on" href="#" role="tab" aria-selected="true">Current</a><a href="#" role="tab">History</a></div>
+<div class="bd" style="gap:10px">
+<div class="sec">Reservations</div>
+<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Sony A7 III</strong><span class="badge res">Started</span></div>
+<span class="mut" style="font-size:13px">Sat 19 Dec 09:00 → Wed 23 Dec 17:00</span>
+<span style="font-size:14px;font-weight:700">Collect by 11:00 · 1 h 32 min left</span>
+<button class="btn p" type="button">Collect</button></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>DJI RS 3 gimbal</strong><span class="badge off">Upcoming</span></div><span class="mut" style="font-size:13px">Mon 4 Jan 08:00 → Fri 8 Jan 16:00</span><div style="display:flex;gap:8px"><button class="btn s" type="button">Collect early</button><button class="btn s g" type="button">Cancel</button></div></div>
+<p class="mut" style="font-size:12px">Collect early: only if the items are free until the start and it fits the max loan period counted from now.</p>
+<div class="sec">After tapping Collect</div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Collecting Sony A7 III</strong><span class="badge wait">Waiting for approval</span></div><span class="mut" style="font-size:13px">The reservation won't expire while this waits. If it's rejected, the reservation stays and a new 2-hour window starts.</span><button class="btn s" type="button">Cancel request</button></div>
+<div class="note"><span class="new">OPEN</span> Cancelling a collecting request: does the 2-hour window restart? (PRODUCT.md open question 2)</div>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>5 · Item not back yet</h2><span class="tag">C13</span><span class="tag">C23</span></div>
+<p class="mut">The item is still on loan at the start: the window waits for its return to be approved.</p>
+<div class="ph">
+
+<div class="bar">My loans</div>
+<div class="seg" role="tablist"><a class="on" href="#" role="tab" aria-selected="true">Current</a><a href="#" role="tab">History</a></div>
+<div class="bd" style="gap:10px">
+<div class="sec">Reservations</div>
+<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Sony A7 III</strong><span class="badge res">Started</span></div>
+<div role="alert" style="font-size:14px"><strong>Not back yet.</strong> Someone still has it. We've emailed you and the admins.</div>
+<span class="mut" style="font-size:13px">Your 2 hours to collect start when its return is approved.</span>
+<button class="btn" type="button" disabled>Collect</button></div>
+<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Manfrotto tripod</strong><span class="badge off">Expired</span></div><span style="font-size:13px">No collecting request by 11:00 on Fri 4 Dec. The item was freed.</span></div>
+<div class="note"><span class="new">OPEN</span> If only one item of a reservation is not back, can the others be collected? (PRODUCT.md open question 1)</div>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2040,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
