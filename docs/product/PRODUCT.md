@@ -187,7 +187,7 @@ stateDiagram-v2
   Expired --> [*]
 ```
 
-Each item of a reservation is collected, or drops out, on its own: an item still on loan when the reservation starts is collected later, once it is back (C13, C23). The reservation stays Reserved until every item is settled.
+A reservation can be collected in part: free items at once, an item still on loan at the start once it is back. It has one 2-hour window to be collected, which waits until the last such item is back and never runs past the reservation's end; whatever is not collected by then drops out (C13, C23). The reservation stays Reserved until every item is settled.
 
 **Loan**
 
@@ -260,7 +260,7 @@ Rules no single card owns. Ids are stable; R3, R4, R6–R12, R14, R15, R17, R19 
 | Pass-on request became a loan request | Requester | Yes | My loans | C25 |
 | Return handed back (one or more items) | Every admin | One email per return | Returns queue, grouped | C20 |
 | Item not back when a reservation starts | Reserving user, every admin | Yes | On the reservation | C23 |
-| That item is back, collect within 2 hours | Reserving user | Yes | On the reservation | C21, C23 |
+| The last missing item is back, collect within 2 hours | Reserving user | No | On the reservation | C21, C23 |
 | Due in 24 hours, overdue, still overdue (daily) | Borrower | Yes | Overdue badge | C24 |
 | Sign-in asked by a deactivated user or a deleted account's user | That user | Explains why, no link | Same "check your inbox" screen | C02 |
 
@@ -276,6 +276,7 @@ One dated line per decision from now on. Earlier decisions, up to 6 Dec 2026, ar
 - 6 Dec 2026: The outline follows DCI: data here, one context card per use case in contexts/, each with a sequence diagram. DCI roles are called parts, to keep "role" for owner, admin and member.
 - 6 Dec 2026: Reservation overlaps and double-booking are enforced by locking the item rows before the check ([ARCHITECTURE.md](../architecture/ARCHITECTURE.md#borrowing-reservations-and-concurrency-r1-r2-r5-r13-r16)) (C12, C16).
 - 7 Dec 2026: A reservation can be collected in part. An item still on loan at its start stays reserved and gets its own 2-hour window once its return is approved, with an email to the user; it drops out if not back by the reservation's end or not collected in time (C13, C21, C23).
+- 7 Dec 2026 (replaces the line above): A reservation has one 2-hour window, not one per item. When items are still on loan at its start, the window starts once the last of them is back (return approved, or passed on to the collector) and never runs past the reservation's end; free items can be collected meanwhile. Whatever is uncollected when the window or the reservation ends drops out. Nobody is emailed when a missing item comes back; it shows on the reservation (C13, C21, C23, C25).
 - 7 Dec 2026: Cancelling a collecting request never restarts the reservation's expiry window; if it has passed, the reservation expires at once. Only an admin's rejection restarts it (C13, C15, C23).
 - 7 Dec 2026: A deactivated user, or a user of a deleted account, asking to sign in sees the usual "check your inbox" screen and gets an email explaining why, with no link; a signed-in user cut off mid-session lands on the plain sign-in page with no reason (C02, C04, C07).
 - 7 Dec 2026: Admins can view archived items ("Show archived" filter) and unarchive them; an archived item keeps its asset tag, so it cannot be reused while archived (C08, C10).

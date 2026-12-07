@@ -41,6 +41,7 @@ sequenceDiagram
 
 - 1a. The Keeper rejects, with an optional reason: nothing changes, and the Requester is told by email and in My loans.
 - 2a. The Keeper has returned an item instead ([C20](C20-return.md)). Once the return is approved ([C21](C21-approve-a-return.md), [C22](C22-mark-returned.md)), the pass-on request becomes a normal loan request to the admins ([C16](C16-approve-or-reject-a-loan-request.md)), and the Requester is told by email and in My loans.
+- 5a. The request collects an item of a reservation that was still on loan at its start ([C13](C13-collect-a-reservation.md) 3a): the item is collected on the reservation. If it was the last one missing, the reservation's 2-hour window for its uncollected items starts now ([C23](C23-expire-a-reservation.md)).
 - The Keeper never answers: the request stays pending until they answer, the Requester cancels it ([C15](C15-cancel-a-loan-request.md)), or it becomes a loan request (2a).
 
 **Rules**

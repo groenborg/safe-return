@@ -30,7 +30,7 @@ sequenceDiagram
 **Variations**
 
 - Deactivating the user cancels their pending requests too ([C04](C04-deactivate-or-reactivate-a-user.md)).
-- A collecting request: the reservation stays, but its expiry runs from the original time, with no restart. If the window has already passed, the reservation (or, for an item collected late, that item) expires at once and the items are freed.
+- A collecting request: the reservation stays, but its expiry runs from the original time, with no restart. If the window has already passed, the uncollected items are freed at once: the reservation expires, or counts as collected if some of its items already were.
 
 **Rules**
 

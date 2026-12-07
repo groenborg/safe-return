@@ -97,7 +97,7 @@ Connection inventory:
 | --- | --- | --- |
 | `app_owner` | Schema/migration ownership and queue installation | Never used for tenant requests |
 | `app_user` | Account-scoped application data and restricted job enqueue | No bypass, schema changes, audit mutation, or global queue reads |
-| `app_auth` | Required user/session/verification operations and the one invitation-lookup function | No direct access to invitations, items, loans or accounts |
+| `app_auth` | Required user/session/verification operations and two functions: the invitation lookup and the deleted-account check | No direct access to invitations, items, loans or accounts |
 | `app_worker` | Consuming jobs from the `pgboss` schema | No application tables, no bypass |
 | `app_maintenance` | Reviewed cross-account CLI/purge, job enqueue from the CLI, and reading account ids and time zones for the scheduled jobs (their per-account work runs as `app_user`) | Never selected as a fallback for request code; not used by the email worker |
 
@@ -176,7 +176,7 @@ Run against the final HTTPS domain using operator-controlled test accounts:
 - [ ] Deactivation/deletion ends access at the next JWT renewal (within an hour); a restored account requires fresh sign-in.
 - [ ] A second fixture account cannot access the first account's rows. Run destructive isolation/purge tests in the test environment.
 - [ ] A failed email send retries; a deliberately rolled-back transaction produces no job.
-- [ ] The scheduled jobs are registered and run (deactivated users' claims, reservation start, expire reservations, reminders, purge), each visible in the logs with its run time and counts. A reservation left uncollected expires 2 hours after its start, with an audit event with no actor; a pending loan request sent by a just-deactivated user is cancelled within minutes; with a test account in a time zone other than the server's, an overdue loan gets one reminder a day by that account's calendar.
+- [ ] The scheduled jobs are registered and run (deactivated users' claims, reservation start, expire reservations, reminders, purge), each visible in the logs with its run time and counts. A reservation left uncollected expires 2 hours after its start, with an audit event with no actor; one with an item still on loan at its start does not expire until 2 hours after that item's return is approved, or at its end; a pending loan request sent by a just-deactivated user is cancelled within minutes; with a test account in a time zone other than the server's, an overdue loan gets one reminder a day by that account's calendar.
 - [ ] The manifest and icons support installation; offline actions clearly fail without claiming a borrow/return succeeded.
 - [ ] CI failure blocks auto-deployment, and migration failure leaves the prior healthy service running.
 - [ ] Restore history is configured, and the restore drill below has been performed.

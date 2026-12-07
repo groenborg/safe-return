@@ -37,8 +37,8 @@ sequenceDiagram
 
 - 1a. Early collection: allowed only if every item is free from now until the start and the loan still fits the shortest max loan period counted from now. The due date stays the reservation's end.
 - 2a. The person may not collect it: they can still borrow the items through [C11](C11-borrow-now.md), flagged as reserved by someone else (refused while reservations are blocking).
-- 3a. An item is still on loan: for that item the Collector chooses to send its keeper a pass-on request now ([C25](C25-approve-or-reject-a-pass-on-request.md)), or to wait. If they wait, the item stays reserved and gets its own 2-hour window once its return is approved ([C23](C23-expire-a-reservation.md)).
-- Rejected ([C16](C16-approve-or-reject-a-loan-request.md)): the Reservation stays reserved. If its 2-hour window has passed, a new one starts at the rejection.
+- 3a. An item is still on loan: for that item the Collector chooses to send its keeper a pass-on request now ([C25](C25-approve-or-reject-a-pass-on-request.md)), or to wait. If they wait, the item stays reserved, and the reservation's 2-hour window starts only once the last missing item is back ([C23](C23-expire-a-reservation.md)).
+- Rejected ([C16](C16-approve-or-reject-a-loan-request.md)): the Reservation stays reserved. If its 2-hour window has passed, a new one starts at the rejection, ending no later than the reservation's end.
 - Cancelled by the Collector ([C15](C15-cancel-a-loan-request.md)): the Reservation stays reserved, but its window is not restarted; if it has passed, the Reservation expires at once.
 
 **Rules**

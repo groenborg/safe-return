@@ -45,7 +45,7 @@ flowchart LR
 | **Worker** | pg-boss consumer in the same Node process | Sends queued emails through Resend with retries. Runs the [scheduled jobs](#scheduled-jobs-c04-c23-c24): cancelling deactivated users' claims (C04), reservation start checks and expiry (C23), due and overdue reminders (C24), and the daily purge of accounts deleted more than 30 days ago (E-36) and of unconfirmed accounts whose sign-up invitation has expired (E-31). |
 | **Platform operator CLI** | Thin Node entry point in the same repo, run from Render Shell; its logic is the API's `operator` module | Exactly two commands (E-38): `create-account <email>` and `restore-account <account-id>`. No web page or endpoint offers these. |
 | **Database** | Neon Postgres 17, Frankfurt | All state: accounts, invitations, users, items, loans, auth sessions and tokens, audit events, job queue. |
-| **Email** | Resend, `eu-west-1` sending region | Magic links, invitations, sign-up invitations, and every email in PRODUCT.md's [Who hears about what](../product/PRODUCT.md#who-hears-about-what): new loan requests, decisions and receipts for loan and pass-on requests, a pass-on request that became a loan request, returns handed back, items not back when a reservation starts and back again later, due and overdue reminders, and the explanation sent when a deactivated user or a deleted account's user asks to sign in. A new pass-on request sends no email: its keeper sees it in the app. Later: reservation confirmation and other X6 notifications. |
+| **Email** | Resend, `eu-west-1` sending region | Magic links, invitations, sign-up invitations, and every email in PRODUCT.md's [Who hears about what](../product/PRODUCT.md#who-hears-about-what): new loan requests, decisions and receipts for loan and pass-on requests, a pass-on request that became a loan request, returns handed back, items not back when a reservation starts, due and overdue reminders, and the explanation sent when a deactivated user or a deleted account's user asks to sign in. A new pass-on request sends no email: its keeper sees it in the app. Later: reservation confirmation and other X6 notifications. |
 
 ### Code layout
 
@@ -98,7 +98,7 @@ These vendors process personal data (names, emails, phones of users) and go on t
 Every `/api` request except sign-in, invitation acceptance and health goes through the same middleware chain:
 
 1. **JWT.** Better Auth verifies the signed JWT cookie, with no database read. It carries the user id, account id and role, and lives 1 hour.
-2. **Renewal.** When the JWT has expired, Better Auth loads the session from Postgres (30-day sliding expiry) as `app_auth`, loads the user and their account, and issues a new JWT only if the user is active and the account not deleted; otherwise 401, and the app shows the plain sign-in page. Between sign-in and renewal nothing checks deactivation (C04) or account deletion (C07), so they take effect within an hour (C02).
+2. **Renewal.** When the JWT has expired, Better Auth loads the session from Postgres (30-day sliding expiry) as `app_auth`, loads the user, asks `user_account_deleted(user_id)` about their account, and issues a new JWT only if the user is active and the account not deleted; otherwise 401, and the app shows the plain sign-in page. Between sign-in and renewal nothing checks deactivation (C04) or account deletion (C07), so they take effect within an hour (C02).
 3. **Transaction.** Open one transaction for the request as `app_user` and run `select set_config('app.account_id', <id>, true)` and `set_config('app.user_id', <id>, true)` from the JWT. All queries in the request run in it.
 4. **Role check.** Route-level guards (`requireRole('admin')`, `requireOwner()`) check the role in the JWT and return 403 (E-21). A role change therefore also takes effect at the next renewal, up to an hour later; accepted for v1, to be revisited with auth after launch.
 5. **Handler.** Validates input with the shared Zod schema, applies the business rule, writes audit events and enqueues jobs, all in the same transaction.
@@ -112,7 +112,7 @@ Two layers, so one forgotten `WHERE` cannot leak another account's data:
 - **Database roles.**
   - `app_owner` owns the schema; used only by migrations.
   - `app_user` is what the API uses for account data.
-  - `app_auth` is used only by the auth module, for the steps that happen before an account is known (look up a user by email, read a session, find an invitation's account). It can reach only the users, sessions, verification-token and auth-identity tables, plus one function, `invitation_account(token_hash)` (see Sign-in and invitations).
+  - `app_auth` is used only by the auth module, for the steps that happen before an account is known (look up a user by email, read a session, find an invitation's account). It can reach only the users, sessions, verification-token and auth-identity tables, plus two `SECURITY DEFINER` functions with a fixed search path: `invitation_account(token_hash)` (see Sign-in and invitations) and `user_account_deleted(user_id)`, which returns only whether that user's account is deleted, for sign-in and renewal. It cannot read `accounts`.
   - `app_worker` is used only by the email worker to consume jobs. It has rights on the `pgboss` schema only: no application tables.
   - `app_maintenance` works across accounts through its own explicit RLS policies, written in the migrations; used only by the CLI, the purge job and the scheduled jobs' account list.
   - No role has `BYPASSRLS` or membership of Neon's `neon_superuser`. Neon documents `BYPASSRLS` only as part of that broad role.
@@ -163,13 +163,13 @@ pg-boss cron schedules start short sweeps on queues with the `singleton` policy,
 
 | Job | Runs | What it does |
 | --- | --- | --- |
-| Reservation start (C23) | Every minute | For reserved reservations that have started and have no `start_checked_at`: if an item still has a current loan, emails the reserving user and every admin; that item waits for its own window, the free items can be collected as usual. Then sets `start_checked_at`. |
-| Expire reservations (C23) | Every minute | Expires reserved reservations whose `expires_at` has passed with no pending or approved collecting request; their items are freed. Drops a single item (`reservation_items.status = dropped`) that was still on loan at the start and is not back by the reservation's end, or not collected within its own `expires_at`. A reservation whose items are all collected or dropped, with at least one collected, becomes `collected`. |
+| Reservation start (C23) | Every minute | For reserved reservations that have started and have no `start_checked_at`: if an item still has a current loan, clears `expires_at`, so the window waits, and emails the reserving user and every admin; the free items can be collected meanwhile. Then sets `start_checked_at`. |
+| Expire reservations (C23) | Every minute | For reserved reservations whose `expires_at` or `ends_at` has passed with no pending collecting request: drops the uncollected items (`reservation_items.status = dropped`) and frees them. The reservation becomes `expired` if no item was collected, otherwise `collected`. |
 | Reminders (C24) | Every 15 minutes | Emails the borrower of an active loan due within 24 hours, once (`due_reminder_sent_at`); and of an overdue loan, first when it becomes overdue and then once a day in the account's time zone (`overdue_reminder_sent_at`). |
 | Deactivated users' claims (C04) | Every 5 minutes | Cancels pending loan requests and reserved reservations of deactivated users and frees their items. Deactivation cancels them at once; this catches any made in the hour the user's JWT still worked. |
 | Purge (E-31, E-36) | Daily | See [Account deletion, purge and restore](#account-deletion-purge-and-restore-e-36-e-38). |
 
-Two events set a reservation's 2-hour window in their own transaction rather than in a sweep: approving or marking a return (C21, C22), when a started reservation was waiting for the item, sets that item's own `reservation_items.expires_at` to now + 2 hours and emails the reserving user; rejecting a collecting request (C16) after the window has passed starts a new one from the rejection (C13). Cancelling a collecting request (C15) never starts a new window: if it has passed, the reservation, or the late item, expires in that same transaction.
+Two events set a reservation's 2-hour window in their own transaction rather than in a sweep: approving or marking a return (C21, C22), or approving a pass-on to the collector (C25), sets `expires_at` on a started reservation whose `expires_at` is empty, once none of its uncollected items has a current loan; rejecting a collecting request (C16) after the window has passed starts a new one from the rejection (C13). Each is now + 2 hours, never later than `ends_at`, and sends no email. Cancelling a collecting request (C15) never starts a new window: if it has passed, the uncollected items are dropped in that same transaction.
 
 The sweeps are idempotent: each reads the state, changes it and records what it sent in one transaction, so a crash or a repeated run sends nothing twice.
 
@@ -195,7 +195,7 @@ All timestamps are `timestamptz`, written in UTC. The API returns ISO-8601 UTC s
 
 ### Performance (E-27)
 
-Lists are paginated on the server (keyset pagination, 50 rows a page), with indexes on `(account_id, name)`, `(account_id, asset_tag)`, `loans (account_id, user_id)`, `loans (account_id, status, due_at)` for the Overdue filter and reminders, and `reservations (account_id, status, expires_at)` and `reservation_items (account_id, status, expires_at)` for the expiry sweep. Calendars read loans and reservations for one item or one date range. At up to 1,000 items and 500 users in one account this comfortably meets the 2-second target on a single instance.
+Lists are paginated on the server (keyset pagination, 50 rows a page), with indexes on `(account_id, name)`, `(account_id, asset_tag)`, `loans (account_id, user_id)`, `loans (account_id, status, due_at)` for the Overdue filter and reminders, and `reservations (account_id, status, expires_at)` for the expiry sweep. Calendars read loans and reservations for one item or one date range. At up to 1,000 items and 500 users in one account this comfortably meets the 2-second target on a single instance.
 
 ### Security baseline
 
@@ -272,6 +272,7 @@ Applied to `data-model.dbml` and SPEC.md on 5 Dec 2026, and to `data-model.dbml`
 | Platform operator | CLI only, via Render Shell, as `app_maintenance` |
 | Account sign-up | The CLI creates an unconfirmed account; accepting its sign-up invitation confirms it; purged if the invitation expires |
 | Invitation lookup before sign-in | One `SECURITY DEFINER` function returning the account id; the rest as `app_user` under RLS |
+| Deleted-account check in sign-in and renewal (7 Dec 2026) | A second `SECURITY DEFINER` function, `user_account_deleted(user_id)`, returning only yes or no; `app_auth` gets no access to `accounts` |
 | Job queue schema and worker | `pgboss` schema installed by migrations; email worker connects as `app_worker` |
 | CSRF | Origin-check middleware on all `/api` routes, alongside Better Auth's |
 | CI database | Separate fixture-only Neon project; Postgres container for forks |
@@ -284,5 +285,6 @@ Applied to `data-model.dbml` and SPEC.md on 5 Dec 2026, and to `data-model.dbml`
 | Operator logic | `operator` module in `apps/api`; `apps/cli` is a thin entry point |
 | Per-email sign-in limit | 3 magic-link requests per address per 15 minutes |
 | Double-booking and reservation overlaps (6 Dec 2026) | Lock the item rows in id order in every transaction that claims items, then check in SQL; the partial unique index on loans stays as a backstop; no exclusion constraint |
+| Reservation window (7 Dec 2026) | One window per reservation in `reservations.expires_at`, empty while an item is still on loan at the start; no per-item window |
 | Scheduled jobs (6 Dec 2026) | pg-boss cron sweeps on singleton queues; account list as `app_maintenance`, work per account as `app_user` under RLS; idempotent through bookkeeping columns |
 | QR stickers and scanner (6 Dec 2026) | Sticker PDFs and scanning in the browser; no server-side PDF rendering |

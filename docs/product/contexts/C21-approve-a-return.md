@@ -36,7 +36,7 @@ sequenceDiagram
 **Variations**
 
 - 1a. One item is damaged or missing: the Approver approves the others and leaves that loan awaiting check.
-- 3a. A started reservation was waiting for one of the Items: that item's 2-hour window to be collected starts now, and the reserving user is told by email and on the reservation in My loans ([C23](C23-expire-a-reservation.md)).
+- 3a. A started reservation was waiting for one of the Items: if it was the last one missing, the reservation's 2-hour window to be collected starts now, ending no later than the reservation's end. This shows on the reservation in My loans; no email is sent ([C23](C23-expire-a-reservation.md)).
 - 3b. An Item has a pending pass-on request: it becomes a loan request to the admins, and the requester is told ([C25](C25-approve-or-reject-a-pass-on-request.md) 2a).
 
 **Rules**

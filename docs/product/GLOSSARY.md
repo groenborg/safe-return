@@ -131,7 +131,7 @@ An active loan whose due date has passed; shown as an item status instead of On 
 _Avoid_: late, past due, expired
 
 ## Reservation
-A user's claim on one or more items for a future period, made in the app without approval. It does not stop others borrowing the items (that is only flagged) unless the account makes reservations blocking. Its pick-up audience says who may collect it. It is collected at pick-up by a loan request, and expires if none is sent within 2 hours of its start. An item whose reservation has started has the item status **Reserved**.
+A user's claim on one or more items for a future period, made in the app without approval. It does not stop others borrowing the items (that is only flagged) unless the account makes reservations blocking. Its pick-up audience says who may collect it. It is collected at pick-up by a loan request, and expires if none is sent within its 2-hour window, which runs from its start or, when items were still on loan then, from when the last of them is back. An item whose reservation has started has the item status **Reserved**.
 _Avoid_: booking, scheduled loan, booking request
 
 ## Pick-up audience
