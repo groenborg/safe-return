@@ -15,7 +15,7 @@ The highest role in an account, above Admin: has every admin right plus transfer
 _Avoid_: account holder
 
 ## Admin
-A role that manages an account's items and users, approves or rejects loan requests, approves returns, and can create a loan for another user; an admin can also borrow.
+A role that manages an account's items and users, approves or rejects loan requests and approves returns; an admin can also borrow.
 _Avoid_: equipment manager, manager, administrator
 
 ## User
@@ -43,16 +43,28 @@ One physical thing an account lends out, identified by its asset tag. "Equipment
 _Avoid_: an equipment, asset, gear, device
 
 ## Archive
-To take an item out of use: it disappears from lists and can't be borrowed, but its loan history is kept. The action is called Archive everywhere, including in the app.
+To take an item out of use: it disappears from lists and can't be borrowed, but its loan history is kept, and an admin can unarchive it. The action is called Archive everywhere, including in the app.
 _Avoid_: delete, remove, retire, remove from circulation
 
 ## Loan
-One user having one item, from the moment an admin approves their loan request (or they verify a loan an admin created for them) until an admin approves the return. Every loan has a due date.
+One user having one item, from the moment their loan request or pass-on request is approved until an admin approves the return, or until the user passes it on. Every loan has a due date.
 _Avoid_: checkout, rental, lending (as a noun)
 
 ## Loan request
-A user's request, sent from the app, to borrow one or more items until a due date, either now or when collecting a reservation. An admin approves or rejects it as a whole; while it waits it holds no items.
+A user's request, sent from the app, to borrow one or more free items for themselves until a due date, either now or when collecting a reservation. An admin approves or rejects it as a whole; while it waits it holds no items.
 _Avoid_: borrow request, checkout request, order, application
+
+## Pass-on request
+A request for items someone else has on loan, sent to that person (the keeper) instead of the admins. If the keeper approves, their loan ends as passed on and the requester's loan starts.
+_Avoid_: transfer request, hand-over request
+
+## Pass on
+To hand an item on loan straight to the next borrower, with the keeper's approval, without returning it to the admins.
+_Avoid_: hand over, transfer, lend on
+
+## Keeper
+The borrower of an item's active loan, seen from someone who wants it passed on; the keeper approves or rejects pass-on requests.
+_Avoid_: holder, current holder, owner
 
 ## Borrow
 To start a loan: an admin approves a user's loan request for available items. Users can't borrow without an admin.
@@ -63,7 +75,7 @@ To hand an item back and end a loan. The loan ends only once an admin approves t
 _Avoid_: deposit, check in, hand in
 
 ## Current loan
-A loan that hasn't ended yet: awaiting pick-up, active or awaiting check. An item has at most one current loan.
+A loan that hasn't ended yet: active or awaiting check. An item has at most one current loan.
 _Avoid_: open loan, ongoing loan
 
 ## Active loan
@@ -75,20 +87,16 @@ The user a loan belongs to. Any user can be a borrower, whatever their role.
 _Avoid_: holder, current holder, held by, lender
 
 ## Item status
-Where an item stands right now, worked out from its current loan and reservations: **Available**, **Reserved** (a reservation has started and not been collected), **Awaiting pick-up** (a loan an admin created, not yet verified), **On loan**, **Overdue** (on loan past its due date) or **Awaiting check** (handed back, return not yet approved). Archived items have no status.
+Where an item stands right now, worked out from its current loan and reservations: **Available**, **Reserved** (a reservation has started and not been collected), **On loan**, **Overdue** (on loan past its due date) or **Awaiting check** (handed back, return not yet approved). Archived items have no status.
 _Avoid_: derived status, state, availability
 
 ## Approve
-An admin accepting a loan request, which starts its loans, or accepting a returned item as back, which ends the loan.
+An admin accepting a loan request, which starts its loans, or accepting a returned item as back, which ends the loan; or a keeper accepting a pass-on request.
 _Avoid_: confirm, check off, sign off
 
 ## Reject
 An admin turning down a loan request, optionally with a reason; no loans are created.
 _Avoid_: decline, deny, refuse
-
-## Verify (a loan)
-A user confirming in the app, at pick-up, that they have the items of a loan an admin created for them; this makes the loan active.
-_Avoid_: accept, acknowledge
 
 ## Receipt
 What a borrower gets when their loans start: the items, due date, who approved or created the loan and where to return each item; shown in the app and emailed.
@@ -103,7 +111,7 @@ The list of returns waiting for an admin to approve them.
 _Avoid_: confirm queue, check queue, approval queue
 
 ## My loans
-A user's own page listing their current loans, pending loan requests and reservations, with a History tab for loans that have ended.
+A user's own page listing their current loans, pending loan requests and reservations, the pass-on requests waiting for them as keeper, and a History tab for loans that have ended.
 _Avoid_: my items, my equipment, my borrowings
 
 ## Loan history
@@ -123,8 +131,16 @@ An active loan whose due date has passed; shown as an item status instead of On 
 _Avoid_: late, past due, expired
 
 ## Reservation
-A user's claim on one or more items for a future period, made in the app without approval. It is collected at pick-up by a loan request, and expires if none is sent within 2 hours of its start (or of its items being back, if one was still on loan). An item whose reservation has started has the item status **Reserved**.
+A user's claim on one or more items for a future period, made in the app without approval. It does not stop others borrowing the items (that is only flagged) unless the account makes reservations blocking. Its pick-up audience says who may collect it. It is collected at pick-up by a loan request, and expires if none is sent within 2 hours of its start. An item whose reservation has started has the item status **Reserved**.
 _Avoid_: booking, scheduled loan, booking request
+
+## Pick-up audience
+Who may collect a reservation: **private** (only the reserver, the default), **targeted** (the reserver and the people whose emails they listed) or **open** (anyone in the account, who confirms the reservation was made for them).
+_Avoid_: visibility, sharing, access list
+
+## Blocking reservations
+An account setting, off by default: when on, nobody else can borrow an item whose reservation has started, and due dates stop before others' reservations.
+_Avoid_: exclusive reservation, hard reservation
 
 ## QR sticker
 The physical sticker on an item; scanning it opens that item's page. Each sticker carries a QR code that stays the same even when the sticker is replaced.
@@ -135,7 +151,7 @@ An admin-built list of questions a borrower must answer at pick-up or at return;
 _Avoid_: question flow, flow, form, survey, inspection
 
 ## Pick-up
-The moment a borrower collects items: sending the loan request that collects a reservation, or verifying a loan an admin created for them.
+The moment a borrower collects reserved items: sending the loan request that collects a reservation.
 _Avoid_: collection, handover, checkout
 
 ## Context card

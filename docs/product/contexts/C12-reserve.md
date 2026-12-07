@@ -2,45 +2,49 @@
 
 [All context cards](../PRODUCT.md#context-cards)
 
-**Goal.** A user is sure the items they need will be there later.
+**Goal.** Items are set aside for a future period, for the reserver or for the people they choose.
 
 **Started by.** Any user, from the app.
 
 **Parts**
 
-- **Borrower**: the user reserving
+- **Reserver**: the user reserving
 - **ReservedItems**: the items they select
 - **Reservation**: the new reservation
 
 ```mermaid
 sequenceDiagram
   autonumber
-  actor Borrower
+  actor Reserver
   participant ReservedItems
   participant Reservation
-  Borrower->>ReservedItems: select items from the list
-  Borrower->>Reservation: pick a start and an end
-  Reservation->>ReservedItems: free for the whole period?
+  Reserver->>ReservedItems: select items from the list
+  Reserver->>Reservation: pick a start, an end and a pick-up audience
+  Reservation->>ReservedItems: no other reservation in the period?
   Reservation->>Reservation: start in the future, length within the max loan period?
-  Reservation-->>Borrower: reserved, in My loans and the calendars
+  Reservation-->>Reserver: reserved, in My loans and the calendars
 ```
 
 **Interaction**
 
-1. The Borrower selects ReservedItems from the list.
-2. They pick a start and an end (dates and times).
-3. Every item is free for the whole period: no other reservation and no current loan overlaps it.
+1. The Reserver selects ReservedItems from the list.
+2. They pick a start and an end (dates and times) and the pick-up audience: private (the default: only they can collect it), targeted (they also list the emails of people who may collect it) or open (anyone in the account may collect it).
+3. No other reservation of any of the items overlaps the period.
 4. The start is in the future, and the length is within the shortest max loan period among the items.
 5. The Reservation is made at once, with no approval, and shows in My loans and on the calendars.
 
 **Variations**
 
-- 3a. An item clashes: refused, naming the item. (Later: suggest a free identical item or shorter dates.)
+- 3a. Another reservation overlaps: refused, naming the item. (Later: suggest a free identical item or shorter dates.)
+- 3b. An item is on loan during the period: allowed and flagged. When reservations are blocking, refused.
 - 4a. The period is too long: refused, showing the longest allowed.
 - Two users reserving overlapping periods of the same item at the same moment: exactly one succeeds.
 
 **Rules**
 
+- Reservations never overlap each other.
+- Reservations do not block borrowing unless the account turns blocking on ([C05](C05-manage-admins-and-settings.md)). Anyone else who borrows a reserved item is flagged; the Reserver is not told.
+- A targeted audience is a list of emails. Any email is accepted without checking, so the list reveals nothing about who is in the account; only a user of the account with a listed email can collect.
 - There is no limit on how far ahead a reservation can start.
 
 **Moves.** Reservation: new → Reserved.  

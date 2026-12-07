@@ -9,32 +9,38 @@
 **Parts**
 
 - **Approver**: any admin or the owner
-- **Loan**: the loan awaiting check
-- **Item**: its item
-- **Borrower**: the user whose loan it was
+- **Loans**: one or more loans awaiting check, from one return
+- **Items**: their items
+- **Borrower**: the user whose loans they were
 
 ```mermaid
 sequenceDiagram
   autonumber
   actor Approver
-  participant Loan
-  participant Item
+  participant Loans
+  participant Items
   actor Borrower
-  Approver->>Loan: approve the return
-  Loan->>Loan: returned, with who approved and when
-  Loan->>Item: available again
-  Loan-->>Borrower: moves to History in My loans
+  Approver->>Loans: approve one return, or Approve all for the group
+  Loans->>Loans: each returned, with who approved and when
+  Loans->>Items: available again
+  Loans-->>Borrower: moved to History in My loans
 ```
 
 **Interaction**
 
-1. The Approver approves the return from the Returns queue, seeing the user's note.
-2. The Loan is returned, recording who approved it and when.
-3. The Item is available again.
-4. The loan moves to the History tab of the Borrower's My loans.
+1. In the Returns queue, loans returned together are grouped. The Approver approves them one by one, or all at once with Approve all, seeing the user's note.
+2. Each approved Loan is returned, recording who approved it and when.
+3. Their Items are available again.
+4. The loans move to the History tab of the Borrower's My loans.
 
 **Variations**
 
-- 3a. A reservation of the Item has started and its expiry was waiting for this return: its 2-hour window starts now ([C23](C23-expire-a-reservation.md)).
+- 1a. One item is damaged or missing: the Approver approves the others and leaves that loan awaiting check.
+- 3a. A started reservation was waiting for one of the Items: that item's 2-hour window to be collected starts now, and the reserving user is told by email and on the reservation in My loans ([C23](C23-expire-a-reservation.md)).
+- 3b. An Item has a pending pass-on request: it becomes a loan request to the admins, and the requester is told ([C25](C25-approve-or-reject-a-pass-on-request.md) 2a).
 
-**Moves.** Loan: Awaiting check → Returned.
+**Rules**
+
+- Each loan is approved on its own; Approve all is a shortcut, not a group state.
+
+**Moves.** Each loan: Awaiting check → Returned.

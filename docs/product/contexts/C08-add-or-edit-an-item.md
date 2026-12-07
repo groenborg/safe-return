@@ -31,7 +31,7 @@ sequenceDiagram
 
 **Variations**
 
-- 2a. The asset tag is already used: rejected with a clear message.
+- 2a. The asset tag is already used, by an item in use or an archived one: rejected with a clear message.
 - Edit: any field can change. A new max loan period applies only to new loan requests and reservations; existing ones keep their dates.
 
 **Rules**

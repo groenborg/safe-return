@@ -1,35 +1,5 @@
-# C18 · Verify a loan
+# C18 · Verify a loan (retired)
 
 [All context cards](../PRODUCT.md#context-cards)
 
-**Goal.** The loan starts when the user actually has the items.
-
-**Started by.** The Borrower, at pick-up.
-
-**Parts**
-
-- **Borrower**: the user the loans were created for
-- **Loans**: their loans awaiting pick-up
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor Borrower
-  participant Loans
-  Borrower->>Loans: verify at pick-up
-  Loans->>Loans: become active, borrowed now
-  Loans-->>Borrower: receipt
-```
-
-**Interaction**
-
-1. The Borrower verifies the Loans in the app at pick-up.
-2. The Loans become active, borrowed now.
-3. The Borrower gets their receipt.
-
-**Variations**
-
-- Not verified by midnight: [C19](C19-cancel-an-unverified-loan.md).
-
-**Moves.** Loan: Awaiting pick-up → Active.  
-**Next.** [C20](C20-return.md).
+Retired on 7 Dec 2026. It only verified loans created by an admin (C17), which no longer exist. Borrowing always starts with the borrower's own request ([C11](C11-borrow-now.md)); see [C25](C25-approve-or-reject-a-pass-on-request.md) for passing items on. The id is not reused.

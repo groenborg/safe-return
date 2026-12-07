@@ -39,3 +39,4 @@ sequenceDiagram
 
 - Every account has exactly one owner at all times.
 - Only the owner can transfer ownership or delete the account.
+- The new and old owner get their new rights at their next sign-in renewal, up to an hour later ([C02](C02-sign-in.md)).

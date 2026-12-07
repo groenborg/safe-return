@@ -33,11 +33,21 @@ Enum user_status {
 }
 
 Enum loan_status {
-  awaiting_pickup [note: 'Created by an admin for the user; active once the user verifies it (E-42)']
   active
-  awaiting_check [note: 'Handed back by the user, waiting for an admin to approve the return (E-17, E-50)']
+  awaiting_check [note: 'Handed back by the user, waiting for an admin to approve the return (C20, C21)']
   returned
-  cancelled [note: 'Cancelled while awaiting pick-up: by an admin, or automatically at the end of the day it was created (E-42)']
+  passed_on [note: 'Ended by handing the item straight to the next borrower (C25), with no return check']
+}
+
+Enum loan_request_kind {
+  loan [note: 'Free items, decided by an admin (C16)']
+  pass_on [note: 'Items on loan, decided by their keeper (C25)']
+}
+
+Enum reservation_audience {
+  private [note: 'Only the reserver can collect it (default)']
+  targeted [note: 'The reserver and users whose email is listed (reservation_audience_emails)']
+  open [note: 'Anyone in the account; the collector confirms it was made for them']
 }
 
 Enum loan_request_status {
@@ -49,9 +59,16 @@ Enum loan_request_status {
 
 Enum reservation_status {
   reserved
-  collected [note: 'Its collecting loan request was approved (E-44)']
+  collected [note: 'Every item is collected or dropped, at least one collected (C23)']
   cancelled [note: 'By the user or an admin (E-45)']
-  expired [note: 'No collecting loan request within 2 hours of its start (E-44)']
+  expired [note: 'No item was collected (C23)']
+}
+
+Enum reservation_item_status {
+  reserved
+  collected [note: 'Its collecting loan request was approved (C16)']
+  dropped [note: 'Not back by the reservation end, or not collected within its own window (C23)']
+  cancelled [note: 'With its reservation (C14, C04)']
 }
 
 Enum checklist_stage {
@@ -78,6 +95,7 @@ Table accounts {
   id uuid [pk]
   name text [note: "The organisation's name; null until the account is confirmed (E-31)"]
   time_zone text [not null, default: 'Europe/Copenhagen']
+  reservations_block boolean [not null, default: false, note: 'Blocking reservations (C05): when true, others cannot borrow an item whose reservation has started, due dates stop before reservations, and reservations cannot overlap a loan']
   confirmed_at timestamptz [note: 'Null = unconfirmed: created from the platform operator CLI, sign-up invitation not yet accepted. Purged if the invitation expires first (E-31)']
   deleted_at timestamptz [note: 'Set when the owner deletes the account; purge runs 30 days later unless restored (E-36)']
   created_at timestamptz [not null]
@@ -131,17 +149,18 @@ Table sessions {
   id uuid [pk]
   user_id uuid [not null, ref: > users.id]
   token text [not null, unique, note: 'Opaque session token, sent in an HttpOnly cookie']
-  expires_at timestamptz [not null, note: '30-day sliding expiry']
+  expires_at timestamptz [not null, note: '30-day sliding expiry; the JWT issued from it lives 1 hour (C02)']
   ip_address text
   user_agent text
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
 
   Note: '''
-  Better Auth sign-in sessions (E-20). Checked on every request, with no cookie cache,
-  so deactivating a user (E-02) or deleting an account (E-36) takes effect at once;
-  both also delete the affected sessions, through a SECURITY DEFINER function
-  (see ARCHITECTURE.md).
+  Better Auth sign-in sessions (E-20, C02): the long-lived session behind the JWT. The API
+  trusts a JWT (valid 1 hour) without reading this table; renewing the JWT reads it and
+  checks that the user is active and the account not deleted. So deactivating a user (C04)
+  or deleting an account (C07) takes effect at the next renewal, within an hour; sessions
+  are not deleted then.
   Not account-scoped: read before the account is known.
   '''
 }
@@ -193,7 +212,7 @@ Table items {
   created_at timestamptz [not null]
 
   Indexes {
-    (account_id, asset_tag) [unique]
+    (account_id, asset_tag) [unique, note: 'Archived items keep their tag, so unarchiving never clashes (C10)']
     (id, account_id) [unique, note: 'Target of the composite foreign key from loans']
   }
 }
@@ -203,26 +222,24 @@ Table loans {
   account_id uuid [not null, ref: > accounts.id, note: "Copied from the item, so row-level security is a plain column check"]
   item_id uuid [not null, ref: > items.id]
   user_id uuid [not null, ref: > users.id, note: 'The borrower']
-  loan_request_id uuid [ref: > loan_requests.id, note: 'The approved loan request; null for a loan an admin created for the user (E-42)']
+  loan_request_id uuid [not null, ref: > loan_requests.id, note: 'The approved loan request or pass-on request that created it']
   status loan_status [not null]
-  borrowed_at timestamptz [note: 'When the loan became active: on approval (E-41) or when the user verified it at pick-up (E-42); null while awaiting pick-up']
+  borrowed_at timestamptz [not null, note: 'When the request was approved (C16, C25)']
   due_at timestamptz [not null, note: 'The due date (E-39)']
   user_returned_at timestamptz [note: 'When the user handed the item back; the loan is then awaiting_check (E-17)']
-  returned_at timestamptz [note: 'Null while the loan is current; set when an admin approves the return or marks it returned (E-06, E-50)']
+  returned_at timestamptz [note: 'When the loan ended: an admin approved the return or marked it returned (C21, C22), or it was passed on (C25). Null while current']
   return_approved_by uuid [ref: > users.id, note: 'The admin who approved the return or marked it returned']
   return_approved_at timestamptz
   notes text [note: "The user's note on any problems, given at return (E-17)"]
   due_reminder_sent_at timestamptz [note: 'When the due-in-24-hours reminder was enqueued (C24); keeps the sweep from sending it twice']
   overdue_reminder_sent_at timestamptz [note: 'When the latest overdue reminder was enqueued; the next is sent on a later day in the account time zone (C24)']
-  created_by uuid [not null, ref: > users.id, note: 'The admin who approved the loan request or created the loan (E-41, E-42)']
-  cancelled_by uuid [ref: > users.id, note: 'The admin who cancelled it while awaiting pick-up; null when cancelled automatically at the end of the day (E-42)']
-  cancelled_at timestamptz
+  created_by uuid [not null, ref: > users.id, note: 'Who approved it: an admin (C16) or the keeper (C25)']
   created_at timestamptz [not null]
 
   Note: '''
-  One loan per item: approving a loan request creates one loan for each of its items.
+  One loan per item: approving a loan request or pass-on request creates one loan for each of its items.
   At most one current loan per item (E-22), enforced by a partial unique index:
-  CREATE UNIQUE INDEX one_current_loan_per_item ON loans (item_id) WHERE status IN ('awaiting_pickup', 'active', 'awaiting_check');
+  CREATE UNIQUE INDEX one_current_loan_per_item ON loans (item_id) WHERE status IN ('active', 'awaiting_check');
   account_id must match the item's and the borrower's account, enforced by composite foreign keys:
   FOREIGN KEY (item_id, account_id) REFERENCES items (id, account_id)
   FOREIGN KEY (user_id, account_id) REFERENCES users (id, account_id)
@@ -238,11 +255,14 @@ Table loans {
 Table loan_requests {
   id uuid [pk]
   account_id uuid [not null, ref: > accounts.id]
-  user_id uuid [not null, ref: > users.id, note: 'The borrower, who sent it']
-  reservation_id uuid [ref: > reservations.id, note: 'Set when the request collects a reservation (E-44)']
+  user_id uuid [not null, ref: > users.id, note: 'The borrower, who sent it; never someone else (R2)']
+  kind loan_request_kind [not null, default: 'loan']
+  keeper_user_id uuid [ref: > users.id, note: 'pass_on only: the keeper who decides (C25); cleared when it becomes a loan request (C25 2a)']
+  reservation_id uuid [ref: > reservations.id, note: 'Set when the request collects a reservation (C13)']
+  open_consent_at timestamptz [note: 'Collecting an open reservation: when the collector confirmed it was made for them (C13)']
   due_at timestamptz [not null, note: 'The due date asked for (E-39); for a collecting request, the reservation end']
   status loan_request_status [not null, default: 'pending']
-  decided_by uuid [ref: > users.id, note: 'The admin who approved or rejected it (E-41)']
+  decided_by uuid [ref: > users.id, note: 'Who approved or rejected it: an admin (C16) or the keeper (C25)']
   decided_at timestamptz
   rejection_reason text [note: 'Optional; shown to the user (E-41)']
   cancelled_at timestamptz [note: 'Set when the user cancels it while pending (E-53)']
@@ -250,8 +270,10 @@ Table loan_requests {
 
   Note: '''
   A user's request to borrow one or more items (loan_request_items) until due_at.
-  Holds no items while pending (E-14): approval re-checks that every item is free until due_at
-  and creates one loan per item in one transaction, all or nothing (E-41).
+  Sending splits the items (C11): free items into one kind = loan request, items on loan into
+  one kind = pass_on request per keeper. Holds no items while pending: approval re-checks the
+  items and creates one loan per item in one transaction, all or nothing (C16, C25). Approving a
+  pass_on request also ends the keeper's loans as passed_on.
   account_id must match the borrower's, by a composite foreign key as on loans.
   '''
 }
@@ -261,6 +283,7 @@ Table loan_request_items {
   account_id uuid [not null, ref: > accounts.id]
   loan_request_id uuid [not null, ref: > loan_requests.id]
   item_id uuid [not null, ref: > items.id]
+  passes_on_loan_id uuid [ref: > loans.id, note: "pass_on only: the keeper's active loan of this item that approval ends (C25)"]
 
   Indexes {
     (loan_request_id, item_id) [unique]
@@ -271,6 +294,7 @@ Table reservations {
   id uuid [pk]
   account_id uuid [not null, ref: > accounts.id]
   user_id uuid [not null, ref: > users.id, note: 'Who reserved']
+  audience reservation_audience [not null, default: 'private', note: 'Who may collect it (C12, C13)']
   starts_at timestamptz [not null]
   ends_at timestamptz [not null, note: 'Becomes the due date of its loans when collected (E-44)']
   status reservation_status [not null, default: 'reserved']
@@ -282,8 +306,9 @@ Table reservations {
 
   Note: '''
   Made without approval (E-43). ends_at - starts_at is at most the shortest max loan period
-  of its items (E-40). Collected when its collecting loan request is approved; expires at expires_at
-  if no collecting loan request is pending or approved by then (E-44), by a scheduled job.
+  of its items (E-40). Each item is collected or dropped on its own (reservation_items.status); the
+  reservation is collected once every item is settled with at least one collected, and expires at
+  expires_at if no collecting loan request is pending or approved by then (C23), by a scheduled job.
   account_id must match the user's, by a composite foreign key as on loans.
   '''
 
@@ -297,25 +322,43 @@ Table reservation_items {
   account_id uuid [not null, ref: > accounts.id]
   reservation_id uuid [not null, ref: > reservations.id]
   item_id uuid [not null, ref: > items.id]
+  status reservation_item_status [not null, default: 'reserved']
+  expires_at timestamptz [note: "The item's own window, when it was still on loan at the reservation start: set 2 hours after its return is approved (C21, C23). Null otherwise: the reservation's expires_at applies"]
 
   Indexes {
     (reservation_id, item_id) [unique]
+    (account_id, status, expires_at) [note: 'Expiry sweep for items collected late (C23)']
   }
 
   Note: '''
-  While its reservation is reserved, an item's period (starts_at to ends_at) may not overlap
-  another reserved reservation of that item or the period of its current loan (borrowed_at,
-  or created_at while awaiting pick-up, to due_at) (E-43, E-22). Enforced by locking the
+  A reservation can be collected in part (C13): each item is collected or dropped on its own.
+  While the item is reserved, its period (starts_at to ends_at) may not overlap another
+  reserved reservation of that item (C12). When the account's reservations_block is true, it may
+  also not overlap the period of its current loan (borrowed_at to due_at); otherwise that overlap
+  is only flagged. Enforced by locking the
   item rows before the check, in every transaction that claims items (ARCHITECTURE.md,
   Borrowing, reservations and concurrency).
   '''
+}
+
+Table reservation_audience_emails {
+  id uuid [pk]
+  account_id uuid [not null, ref: > accounts.id]
+  reservation_id uuid [not null, ref: > reservations.id]
+  email text [not null, note: 'Accepted without checking, so the list reveals nothing about who is in the account (C12); matched against users.email when someone collects']
+
+  Indexes {
+    (reservation_id, email) [unique]
+  }
+
+  Note: 'targeted reservations only: the people, besides the reserver, who may collect it (C13).'
 }
 
 Table audit_events {
   id uuid [pk]
   account_id uuid [not null, ref: > accounts.id]
   actor_user_id uuid [ref: > users.id, note: 'Who did it; null when done from the platform operator CLI or by a scheduled job (e.g. a reservation expiring)']
-  action text [not null, note: 'e.g. item.created, item.updated, item.archived, loan_request.created, loan_request.approved, loan_request.rejected, loan_request.cancelled, reservation.created, reservation.cancelled, reservation.expired, loan.created, loan.picked_up, loan.cancelled, loan.return_started, loan.returned, user.invited, user.deactivated, ownership.transferred, account.created, account.confirmed, account.restored']
+  action text [not null, note: 'e.g. item.created, item.updated, item.archived, loan_request.created, loan_request.approved, loan_request.rejected, loan_request.cancelled, reservation.created, reservation.cancelled, reservation.expired, loan_request.converted, loan.created, loan.passed_on, loan.return_started, loan.returned, user.invited, user.deactivated, ownership.transferred, account.created, account.confirmed, account.restored']
   entity_type text [not null, note: 'e.g. item, loan, user, invitation, account']
   entity_id uuid [not null]
   changes jsonb [note: 'Before and after values of the changed fields, for updates']
@@ -415,6 +458,7 @@ TableGroup v1 {
   loan_request_items
   reservations
   reservation_items
+  reservation_audience_emails
   audit_events
 }
 

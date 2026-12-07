@@ -2,7 +2,7 @@
 
 Status: implementation runbook for the [initialization plan](INITIALIZATION_PLAN.md). Referenced scripts, environment validation, Dockerfile, and Blueprint are planned deliverables and do not exist yet. No service has been provisioned by this document.
 
-Prepared 5 December 2026. Use [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) for approved vendor choices and data-location decisions. All domains below are placeholders.
+Prepared 5 December 2026; updated 6 December 2026 for the v1 scope in [PRODUCT.md](../product/PRODUCT.md) (loan requests, reservations, scheduled jobs, reminders, QR scanner). Use [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) for approved vendor choices and data-location decisions. All domains below are placeholders.
 
 ## 1. Prerequisites and decisions
 
@@ -59,7 +59,7 @@ These names are application conventions to implement, not provider-generated def
 | `DATABASE_URL` | Tenant repositories | `app_user`; pooled Neon URL in production |
 | `AUTH_DATABASE_URL` | Auth module | `app_auth`; pooled Neon URL |
 | `MIGRATION_DATABASE_URL` | Migration runner only | `app_owner`; direct Neon URL |
-| `MAINTENANCE_DATABASE_URL` | Purge worker and operator CLI | `app_maintenance`; direct Neon URL |
+| `MAINTENANCE_DATABASE_URL` | Purge job, scheduled jobs' account list, operator CLI | `app_maintenance`; direct Neon URL |
 | `JOB_DATABASE_URL` | Queue consumer | `app_worker`; direct Neon URL; rights on the `pgboss` schema only |
 | `BOOTSTRAP_DATABASE_URL` | Explicit role provisioning only | Administrative connection; not needed by normal runtime |
 | `EMAIL_TRANSPORT` | Worker | `capture` locally/tests; `resend` in production |
@@ -86,7 +86,7 @@ Do not paste secrets into issues, documentation, build arguments, screenshots, o
 1. Create a production project in Frankfurt using Postgres 17. Use its production branch for live data.
 2. Select a plan that meets the agreed restore-history requirement, configure the window, and record the actual value. Do not assume the plan default is seven days or that a nominal daily-backup requirement has been verified without a restore drill.
 3. Use an administrative connection for one-time role provisioning. Create `app_user`, `app_auth` and `app_worker` using SQL with explicit grants and no privileged memberships. Neon roles created through its Console/API can receive elevated membership; inspect actual grants rather than assuming a role name implies least privilege. See [Neon role management](https://neon.com/docs/manage/roles).
-4. Provision `app_owner` for migrations and the reviewed maintenance capability for CLI/purge. `app_maintenance` gets no `BYPASSRLS` and no `neon_superuser` membership: its cross-account access comes from explicit RLS policies in the migrations. Verify actual RLS behavior, role membership, and table grants for each credential.
+4. Provision `app_owner` for migrations and the reviewed maintenance capability for the CLI, the purge and the scheduled jobs' account list. `app_maintenance` gets no `BYPASSRLS` and no `neon_superuser` membership: its cross-account access comes from explicit RLS policies in the migrations. Verify actual RLS behavior, role membership, and table grants for each credential.
 5. Copy pooled connection URLs for tenant/auth traffic and direct URLs for migrations/maintenance/queue consumption. Require TLS with provider-supplied certificate validation settings. Store them as separate secrets; never substitute an owner URL for `DATABASE_URL` to fix a permissions failure.
 6. Run reviewed role/bootstrap SQL, application migrations, queue setup, and grants in the documented order. Do not run development seed scripts.
 7. Create a separate test project in the same region with fixtures only. Create the trusted test parent there and give CI credentials scoped as narrowly as the provider supports. Do not provide CI production database URLs.
@@ -96,10 +96,10 @@ Connection inventory:
 | Role | Intended capability | Explicit exclusions |
 | --- | --- | --- |
 | `app_owner` | Schema/migration ownership and queue installation | Never used for tenant requests |
-| `app_user` | Account-scoped application data, restricted job enqueue and the session-deletion function | No bypass, schema changes, audit mutation, or global queue reads |
+| `app_user` | Account-scoped application data and restricted job enqueue | No bypass, schema changes, audit mutation, or global queue reads |
 | `app_auth` | Required user/session/verification operations and the one invitation-lookup function | No direct access to invitations, items, loans or accounts |
 | `app_worker` | Consuming jobs from the `pgboss` schema | No application tables, no bypass |
-| `app_maintenance` | Reviewed cross-account CLI/purge, and job enqueue from the CLI | Never selected as a fallback for request code; not used by the email worker |
+| `app_maintenance` | Reviewed cross-account CLI/purge, job enqueue from the CLI, and reading account ids and time zones for the scheduled jobs (their per-account work runs as `app_user`) | Never selected as a fallback for request code; not used by the email worker |
 
 **Verify:** migrate a clean test database; exercise a query with missing tenant context, cross-account reads/writes, auth lookup, and audit immutability. Repeat a two-account test through pooled connections. Check the combined pool sizes fit the selected database and deployment-overlap limits.
 
@@ -113,6 +113,8 @@ Connection inventory:
 6. Send a test invitation and magic link to an operator-controlled mailbox. Verify delivery, sender, expiry, link host, one-time consumption, and SPF/DKIM/DMARC results in message headers.
 
 Worker retries must use a stable idempotency key and classify permanent versus transient failures. Queue payloads may contain sensitive links even when verification records store hashes: restrict queue access, avoid payload logging, and delete completed and failed jobs within 7 days of creation.
+
+**Volume.** Size the Resend plan for v1's notifications, not just sign-in: every new loan request and every handed-back return emails every admin of the account, and borrowers get a due reminder, an overdue email and then one a day until the item is back ([Who hears about what](../product/PRODUCT.md#who-hears-about-what)). Estimate from the expected accounts, admins per account and loans a day, and check the plan's daily and monthly limits.
 
 Local development and CI use captured mail; they need no production Resend key and must never send fixture mail to real recipients.
 
@@ -164,20 +166,22 @@ Migrations must remain compatible with the old process during rollout. Queue job
 Run against the final HTTPS domain using operator-controlled test accounts:
 
 - [ ] `/api/health` succeeds; database/worker initialization failures produce a failed readiness state.
-- [ ] Responses carry HSTS and a Content Security Policy restricted to the app's origin; the PWA loads with no policy violations.
+- [ ] Responses carry HSTS and a Content Security Policy restricted to the app's origin, plus `wasm-unsafe-eval` for the scanner's WebAssembly fallback; the PWA loads with no policy violations.
+- [ ] On a phone over HTTPS, the scan screen asks for the camera only after the user starts it, reads a printed sticker, and manual code entry works.
 - [ ] Deep links load the PWA; unknown API routes return JSON 404 responses rather than HTML.
 - [ ] Render Shell can run `node apps/cli/dist/index.js create-account operator-controlled@example.com`.
 - [ ] The email arrives from the verified sender; acceptance confirms the account, creates its owner and opens a signed-in screen.
 - [ ] An existing user can request a magic link; an unknown email receives the same response and no email.
 - [ ] Expired/reused/revoked links fail; authentication links and API responses never enter service-worker caches.
-- [ ] Deactivation/deletion blocks the next authenticated request; a restored account requires fresh sign-in.
+- [ ] Deactivation/deletion ends access at the next JWT renewal (within an hour); a restored account requires fresh sign-in.
 - [ ] A second fixture account cannot access the first account's rows. Run destructive isolation/purge tests in the test environment.
 - [ ] A failed email send retries; a deliberately rolled-back transaction produces no job.
+- [ ] The scheduled jobs are registered and run (cancel unverified loans, reservation start, expire reservations, reminders, purge), each visible in the logs with its run time and counts. With a test account in a time zone other than the server's, an unverified loan is cancelled at that account's midnight and a reservation left uncollected expires 2 hours after its start, with an audit event with no actor.
 - [ ] The manifest and icons support installation; offline actions clearly fail without claiming a borrow/return succeeded.
 - [ ] CI failure blocks auto-deployment, and migration failure leaves the prior healthy service running.
 - [ ] Restore history is configured, and the restore drill below has been performed.
 
-As feature endpoints are added, extend these checks to cover concurrent borrowing, API role guards, and purge behavior through the actual endpoints. Do not claim the initial skeleton provides unimplemented product flows.
+As feature endpoints are added, extend these checks to cover concurrent approvals and reservations of the same item, API role guards, reminders, and purge behavior through the actual endpoints. Do not claim the initial skeleton provides unimplemented product flows.
 
 ## 9. Operating notes
 
@@ -186,6 +190,8 @@ As feature endpoints are added, extend these checks to cover concurrent borrowin
 **Restore a soft-deleted account:** use `node apps/cli/dist/index.js restore-account <account-id>` within 30 days. This clears deletion, records an audit event, and requires users to sign in again. It is not a database backup restore.
 
 **Purge:** verify the daily schedule, cutoff calculation, retries, and per-account transaction. Queued mail needs no purge step: email jobs are deleted within 7 days of creation. Unconfirmed accounts whose sign-up invitation has expired are purged by the same job, with their invitation and audit events.
+
+**Scheduled jobs:** besides the purge, the worker runs short sweeps: cancel deactivated users' claims (every 5 minutes), reservation start and expiry (every minute) and due and overdue reminders (every 15 minutes); see [ARCHITECTURE.md](../architecture/ARCHITECTURE.md#scheduled-jobs-c04-c23-c24). Each logs a line per run with the number of accounts and rows it changed. If a sweep stops logging, check worker readiness and the pg-boss schedule. A missed run catches up on the next one; the sweeps are safe to run again and never send an email twice. During deploys the old and new instance may overlap; the singleton queues keep each sweep to one run at a time.
 
 **Database recovery drill:** restore a chosen point into an isolated branch/database; verify migrations, key record counts, and sample relationships without sending email. Keep workers disabled during inspection. Record recovery time and the operator procedure. Before any real cutover, reconcile deletions since the restore point so recovered data cannot reactivate accounts that should remain deleted or purged. Remove drill resources when done.
 
