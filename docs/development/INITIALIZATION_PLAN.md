@@ -2,20 +2,21 @@
 
 Status: proposed implementation plan; no application scaffold, dependencies, or services have been installed by this document.
 
-Prepared 5 December 2026 from [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), [SPEC.md](../product/SPEC.md), and [data-model.dbml](../architecture/data-model.dbml). Follow [SERVICE_SETUP.md](SERVICE_SETUP.md) for external accounts, secrets, and deployment. The architecture remains the source of technology decisions; proposed clarifications below need to be recorded there when resolved.
+Prepared 5 December 2026; updated 7 December 2026 for the v1 scope in [PRODUCT.md](../product/PRODUCT.md) and its [context cards](../product/contexts/) (loan requests, pass-on requests, reservations, scheduled jobs, reminders, QR scanner). Technology comes from [ARCHITECTURE.md](../architecture/ARCHITECTURE.md), the schema from [data-model.dbml](../architecture/data-model.dbml); E-ids refer to the frozen [SPEC.md](../product/SPEC.md). Follow [SERVICE_SETUP.md](SERVICE_SETUP.md) for external accounts, secrets, and deployment. The architecture remains the source of technology decisions; proposed clarifications below need to be recorded there when resolved.
 
 ## Outcome and scope
 
 Produce a reproducible TypeScript pnpm workspace containing the React PWA, Hono API with its worker, operator CLI, database package, and shared validation package. A fresh checkout should run locally with fixture data, pass CI, and build one deployable Docker image for Render.
 
-Initialization includes the schema, isolation and authentication foundations, a minimal signed-in screen, email queue integration, and operational wiring. Full item/user management screens and the complete borrow/return product flows follow as feature work. Extras, billing, object storage, staging, and additional observability vendors remain outside this phase.
+Initialization includes the schema, isolation and authentication foundations, a minimal signed-in screen, email queue integration, and operational wiring. Every API module in ARCHITECTURE.md gets its folder and the whole v1 schema is migrated, but the product flows themselves (item and user management, loan and pass-on requests, reservations, returns, the scheduled sweeps for C04, C23 and C24, stickers and the scanner) follow as feature work, card by card ([API modules and the cards they own](#api-modules-and-the-cards-they-own)). Extras, billing, object storage, staging, and additional observability vendors remain outside this phase.
 
 ## Proposed implementation choices
 
 | Area | Initial choice |
 | --- | --- |
 | Runtime | Node 26 LTS, initially 26.14.0; pin the same patch locally, in CI, and in Docker |
-| Package manager | pnpm; choose a current compatible stable version during milestone 1 and pin it in `packageManager` |
+| Package manager | pnpm, initially 12.26.0, pinned in `packageManager`. Node 26 ships no corepack, so install pnpm itself (`npm install -g pnpm@12.26.0` or Homebrew) |
+| TypeScript | 6.0.x, initially 6.0.3: `typescript-eslint` 8 supports TypeScript below 6.1, so 7.x waits until it does |
 | Workspace | Native pnpm workspaces and scripts; no additional task runner needed initially |
 | Modules | ESM throughout; strict TypeScript; NodeNext for server packages and Bundler resolution for Vite |
 | Database driver | `pg` with Drizzle's node-postgres adapter; explicit pools and transaction-bound clients |
@@ -26,7 +27,9 @@ Initialization includes the schema, isolation and authentication foundations, a 
 
 Node 26 is listed as LTS in the [Node release table](https://nodejs.org/en/about/previous-releases). Resolve and test package versions together at implementation time, then commit the lockfile; deployment must never resolve floating `latest` versions.
 
-Local inspection found Node `v26.14.0`; `pnpm` and `docker` were not on PATH. This does not establish whether Docker Desktop or another runtime is installed elsewhere.
+Local inspection on 7 December 2026 found Node `v26.14.0` (Homebrew); `pnpm`, `corepack` and `docker` were not on PATH. This does not establish whether Docker Desktop or another runtime is installed elsewhere. Milestone 1 needs no Docker; milestone 2 needs it or a personal Neon branch.
+
+Registry versions checked the same day, with compatible peer ranges: Vite 8.4, `@vitejs/plugin-react` 6.3, `vite-plugin-pwa` 2.0, Vitest 5.1, ESLint 10, React 19.3, Zod 4.6, Hono 4.13, Drizzle ORM 0.45 with drizzle-kit 0.31, Better Auth 1.7, pg-boss 12.41. pnpm 12's settings (exact saving, build-script approval) may belong in `pnpm-workspace.yaml` rather than `.npmrc`; confirm against the pnpm documentation in milestone 1.
 
 ## Target repository structure
 
@@ -42,10 +45,20 @@ apps/
       app.ts                      # Hono factory, no listening side effects
       server.ts                   # HTTP/worker startup and shutdown
       config/                     # server-only validated environment
-      middleware/                 # session, account transaction, role guards
-      modules/{auth,accounts,users,items,loans,audit,email}/
-      worker/                     # email processing and purge schedule
-      operator/                   # create-account / restore use cases
+      middleware/                 # JWT and renewal, account transaction, role guards, origin check
+      modules/
+        auth/                     # magic-link sign-in, JWT renewal
+        accounts/                 # confirmation, settings, ownership, deletion
+        users/                    # users and invitations
+        items/                    # items and QR codes
+        requests/                 # loan requests and pass-on requests, and their approval
+        reservations/
+        loans/                    # returns
+        audit/
+        email/                    # templates, enqueueing, transports (Resend, capture)
+        schedule/                 # the scheduled jobs: C04, C23, C24 sweeps and the purge
+        operator/                 # create-account / restore-account use cases
+      worker/                     # pg-boss startup, email consumer, cron registration
     package.json
   cli/
     src/index.ts
@@ -61,7 +74,10 @@ packages/
     package.json
 tests/{integration,e2e}/
 docs/
-  product/{SPEC,GLOSSARY}.md
+  product/
+    PRODUCT.md                    # living product outline; SPEC.md is frozen
+    contexts/                     # context cards C01-C25
+    {SPEC,GLOSSARY}.md
   design/wireframes/              # future identity and high-fidelity mockups also live under design/
   architecture/
     ARCHITECTURE.md
@@ -88,6 +104,26 @@ Name packages `@shelfed/web`, `@shelfed/api`, `@shelfed/cli`, `@shelfed/db`, and
 
 Dependency direction: web → shared; db → shared where needed; API → db/shared; CLI → API's explicit `operator` export. The operator export must be side-effect free: importing it cannot start HTTP, workers, or load unrelated API configuration. Web must never import db/API modules or server environment variables. Build shared → db → API → CLI, and web after shared. Package exports must work in the production image without TypeScript loaders or source aliases.
 
+### API modules and the cards they own
+
+Module names follow ARCHITECTURE.md's [code layout](../architecture/ARCHITECTURE.md#code-layout); words follow [GLOSSARY.md](../product/GLOSSARY.md). Modules call each other through plain functions. Initialization creates every folder; a module is filled in when its cards are built.
+
+| Module | Owns | Cards and rules | Built during initialization |
+| --- | --- | --- | --- |
+| `auth` | Magic-link sign-in, JWT and renewal | C02 | Yes (milestone 4) |
+| `accounts` | Confirming an account, settings (time zone, blocking reservations), ownership, deletion | C01, C05, C06, C07 | Confirmation only |
+| `users` | Users, invitations, roles, deactivation | C03, C04, C05 | Accepting a sign-up invitation only |
+| `items` | Items, QR code ids, archive and unarchive | C08, C09, C10 | No |
+| `requests` | Loan requests and pass-on requests: send, cancel, approve, reject | C11, C13, C15, C16, C25; R2, R5, R22, R23 | No |
+| `reservations` | Reserve, collect, cancel, pick-up audience | C12, C13, C14; R23 | No |
+| `loans` | Return, approve a return, mark returned | C20, C21, C22; R1, R13 | No |
+| `audit` | Append-only audit events | R21 | Yes |
+| `email` | Templates, same-transaction enqueue, sending | [Who hears about what](../product/PRODUCT.md#who-hears-about-what) | Sign-up invitation and magic link only |
+| `schedule` | Sweeps for deactivated users' claims, reservation start and expiry, reminders; the daily purge | C04, C23, C24, C07 | The sweep runner and the purge |
+| `operator` | `create-account`, `restore-account` | C01, C07 | Yes (milestone 4) |
+
+The item-lock check that keeps R1 and reservation overlaps (ARCHITECTURE.md, [Borrowing, reservations and concurrency](../architecture/ARCHITECTURE.md#borrowing-reservations-and-concurrency-r1-r2-r5-r13-r16)) is shared by `requests` and `reservations`; put it in one place, not in each module. C17, C18 and C19 are retired: there is no "create a loan for a user", no verification step and no unverified-loan sweep.
+
 ## Milestone 1 — Workspace and development tooling
 
 1. Install/pin pnpm and establish the runtime version files and root `engines` declaration.
@@ -107,6 +143,8 @@ Install the following dependencies in their owning package; generated scaffold d
 | CLI | API | `tsx` |
 | db | `drizzle-orm`, `pg`, shared if used | `drizzle-kit`, `tsx`, `@types/pg` |
 | shared | `zod` | — |
+
+The sticker and scanner libraries (`qrcode`, `pdf-lib`, and `barcode-detector` as the ZXing WebAssembly fallback) are web dependencies added with their cards (C09, C11), when their versions are confirmed; they are not part of milestone 1.
 
 Use Node's argument parser for the two CLI commands. Do not add a CLI framework merely for scaffolding. Keep React versions compatible across web and email rendering.
 
@@ -129,18 +167,18 @@ pnpm --filter @shelfed/cli add '@shelfed/api@workspace:*'
 
 1. Add Compose Postgres 17 with a persistent local volume, health check, and localhost-only port. Provide personal Neon branches as an alternative.
 2. Create distinct owner, tenant, auth, worker, and maintenance connections. Bootstrap roles separately from application migrations; obtain passwords from environment variables, never checked-in SQL.
-3. Translate the nine v1 DBML tables into Drizzle. Keep Extra-only tables/columns out of the initial schema unless a documented constraint requires them. Preserve the current-loan index semantics and document any enum values retained for it.
-4. Review SQL migrations for foreign keys, composite account foreign keys, global email uniqueness, per-account asset tags, the owner partial unique index, the E-27 list indexes (`(account_id, name)`, `(account_id, asset_tag)`, active loans by user), and audit permissions. Specify purge deletion order/cascades deliberately; DBML does not supply a complete purge strategy.
-5. Add forced RLS to account-scoped data, including an `accounts.id` policy for the accounts table itself. Every invitation and audit event has an account, so the same policy covers them. Fail closed if context is missing.
+3. Translate the 14 tables of the DBML `v1` group into Drizzle: `accounts`, `invitations`, `users`, `sessions`, `verification_tokens`, `auth_identities`, `items`, `loans`, `loan_requests`, `loan_request_items`, `reservations`, `reservation_items`, `reservation_audience_emails` and `audit_events`, with their enums (loan status `active`, `awaiting_check`, `returned`, `passed_on`; loan request kind `loan`, `pass_on`; reservation audience `private`, `targeted`, `open`). Keep Extra-only tables/columns (the checklist group) out of the initial schema unless a documented constraint requires them. Preserve the partial unique index `one_current_loan_per_item` on `active` and `awaiting_check` (R1).
+4. Review SQL migrations for foreign keys, composite account foreign keys, global email uniqueness, per-account asset tags, the owner partial unique index, the E-27 list indexes (`(account_id, name)`, `(account_id, asset_tag)`, `loans (account_id, user_id)`, `loans (account_id, status, due_at)`, `reservations (account_id, status, expires_at)`, `reservation_items (account_id, status, expires_at)`), the scheduled jobs' bookkeeping columns (`reservations.start_checked_at`, `loans.due_reminder_sent_at`, `loans.overdue_reminder_sent_at`), and audit permissions. Specify purge deletion order/cascades deliberately; DBML does not supply a complete purge strategy.
+5. Add forced RLS to account-scoped data, including an `accounts.id` policy for the accounts table itself. Every invitation, audit event, loan request, reservation and their item rows carry `account_id`, so the same plain policy covers them. Fail closed if context is missing.
 6. Implement a transaction helper setting both account and user context locally. Repositories require the transaction and account ID; no accidental global-pool fallback.
 7. Define shared validation, response/error contracts, UTC timestamp serialization, and keyset pagination types (50 rows a page). Normalize emails consistently before lookups and writes.
-8. Add deterministic fixture accounts with owner/admin/member users and sample equipment. Refuse fixture/reset operations against production configuration.
+8. Add deterministic fixture accounts with owner/admin/member users, sample equipment, and at least one pending loan request, reserved reservation, active loan and overdue loan. Refuse fixture/reset operations against production configuration.
 
 **Acceptance:** migrations work on an empty Postgres 17 database and are a no-op on repeat. Two-account tests prove tenant reads and writes are isolated, pooled connection reuse does not retain context, audit rows cannot be updated/deleted by `app_user`, and duplicate active loans fail at the database boundary.
 
 ## Milestone 3 — API and React/PWA skeleton
 
-1. Create a testable Hono app factory, error mapping, request IDs, redacted structured logs, validated configuration, bounded connection pools, and security headers (HSTS, and a Content Security Policy restricted to our own origin with no third-party scripts).
+1. Create a testable Hono app factory, error mapping, request IDs, redacted structured logs, validated configuration, bounded connection pools, and security headers (HSTS, and a Content Security Policy restricted to our own origin with no third-party scripts, plus `wasm-unsafe-eval` for the scanner's WebAssembly fallback).
 2. Add `/api/health`: return 200 only after initialization and a bounded database check; return 503 when unavailable. Never disclose configuration or credentials.
 3. Create the Vite React app with TanStack Router, Query provider, accessible layout, sign-in/invitation route shells, and a health integration screen. Use shared response types.
 4. Use browser requests to relative `/api` URLs. Vite proxies `/api` to the local API; production Hono serves the built web bundle. Keep API and missing-asset 404 responses out of the SPA fallback.
@@ -165,15 +203,15 @@ These are implementation gates, not assumptions that the architecture is already
 | JWT | Decided (7 Dec 2026): 1-hour signed JWT from Better Auth's session cookie cache (JWT form), renewed from the 30-day session. Verify the option names and renewal behaviour on the pinned version, and that renewal re-checks user status and account deletion. No session deletion on deactivation or deletion; restore deletes the account's sessions as `app_maintenance`. |
 | Atomic job enqueue | Pass the same transaction-bound client to pg-boss when writing invitations/audit data. A separate `boss.send()` connection is not atomic. Prove commit and rollback behavior. Decided for magic links: the Better Auth callback enqueues on its own connection, best effort, and no atomic guarantee is claimed. Test that a failed enqueue returns an error to the sign-in request. |
 | Queue privileges | Decided: install/upgrade the `pgboss` schema in the migration step as `app_owner`; the email worker consumes as `app_worker`, which has rights on that schema only. Grant narrowly scoped producer rights to `app_user` and `app_maintenance` (the CLI enqueues the sign-up email). Do not give ordinary request code global queue reads containing other tenants' email links. A restricted enqueue function/adapter may be necessary. |
-| Maintenance role on Neon | Decided: no `BYPASSRLS` and no `neon_superuser` membership for any application role. `app_maintenance` gets explicit RLS policies, in the migrations, on the tables the CLI and purge need. Test that it can purge and restore across accounts and cannot reach tables without a policy. |
+| Maintenance role on Neon | Decided: no `BYPASSRLS` and no `neon_superuser` membership for any application role. `app_maintenance` gets explicit RLS policies, in the migrations, on the tables the CLI and purge need, and may read account ids and time zones for the scheduled jobs. Test that it can purge and restore across accounts and cannot reach tables without a policy. |
 
 Better Auth documents [magic-link options](https://better-auth.com/docs/plugins/magic-link) and its [database model](https://better-auth.com/docs/concepts/database). In particular, token hashing and disabled signup need explicit configuration. pg-boss supports [transaction adapters](https://pgboss.io/api/adapters); test the adapter against the pinned Drizzle/driver versions.
 
 After those decisions:
 
-1. Wire Better Auth under `/api/auth`, magic-link-only sign-in, disabled open signup, 15-minute links, 30-day sliding sessions, and a 1-hour JWT (cookie cache) renewed from them. Verify identical public responses and no email for unknown users, plus rate limiting: Better Auth's built-in limiter and our own limit of 3 magic-link requests per email per 15 minutes.
+1. Wire Better Auth under `/api/auth`, magic-link-only sign-in, disabled open signup, 15-minute links, 30-day sliding sessions, and a 1-hour JWT (cookie cache) renewed from them. Verify identical public responses and no email for unknown users; a deactivated user, or a user of a deleted account, gets the same response and an email explaining why, with no link (C02). Plus rate limiting: Better Auth's built-in limiter and our own limit of 3 magic-link requests per email per 15 minutes.
 2. Apply JWT (renewed from the session, with the active-user and account check) → account transaction → role guard → handler. Add same-origin/CSRF checks for custom state-changing Hono routes as well as auth endpoints; Better Auth's checks do not automatically protect unrelated routes.
-3. Register email queues and the daily purge schedule; provide retry/backoff, failure logs, and stable provider idempotency keys. Do not describe external email delivery as exactly once. Skip obsolete/expired invitation and magic-link jobs, and delete completed and failed email jobs within 7 days of creation, so account purge needs no queue step.
+3. Register email queues and the scheduled-job runner in the `schedule` module: pg-boss cron on `singleton` queues, the account list (id and time zone) read as `app_maintenance`, each account's work done as `app_user` under RLS, an audit event with no actor per change, and a log line per run with its counts. Milestone 4 ships the daily purge on it; the C04, C23 and C24 sweeps are added with their cards. Provide retry/backoff, failure logs, and stable provider idempotency keys. Do not describe external email delivery as exactly once. Skip obsolete/expired invitation and magic-link jobs, and delete completed and failed email jobs within 7 days of creation, so account purge needs no queue step.
 4. Build the two operator commands, audited with no actor. Include them in the image; no operator HTTP endpoints. Make restore fail after the 30-day deadline even if purge has not run yet.
 5. Implement enough invitation acceptance and sign-in UI to exercise account creation through the real integration. Verify deactivation/deletion ends access at the next JWT renewal, within an hour.
 
@@ -184,7 +222,7 @@ After those decisions:
 1. Add GitHub Actions on pushes and pull requests: frozen install, formatting/lint, typecheck, unit tests, Postgres integration tests, production build, and focused browser tests.
 2. Trusted runs create a throwaway Neon branch in a **separate fixture-only test project**, bootstrap roles, migrate, seed, test, and delete the branch with unconditional cleanup plus expiry/stale-branch cleanup. Never branch production data into CI.
 3. Fork PRs run equivalent database tests against a local Postgres 17 service without secrets. Do not execute untrusted PR code with Neon or production credentials.
-4. Integration coverage includes RLS under actual restricted roles, invalid context, transaction rollback, parallel duplicate-loan inserts, auth/session revocation, invitations, queue retries, and account purge. Add endpoint-level cross-account and double-borrow tests as the feature endpoints land.
+4. Integration coverage includes RLS under actual restricted roles, invalid context, transaction rollback, parallel duplicate-loan inserts, auth/session revocation, invitations, queue retries, and account purge. Add endpoint-level cross-account tests and the concurrent-claim tests (two overlapping reservations, two approvals for the same item, a loan approval against a pass-on approval, a reservation against an approval, an archive against an approval) as the feature endpoints land.
 5. Build a multi-stage, non-root Docker image containing web assets, API/worker, CLI, runtime dependencies, and compiled migration runner plus SQL files. Use `node` to run compiled artifacts; the image must not depend on host workspace paths or dev-only `tsx`.
 6. Add a Render Blueprint: Docker runtime, Frankfurt, one paid instance, `/api/health`, migrations as pre-deploy, and Git CI-gated auto-deploy. Keep secrets out of the Blueprint and build layers.
 7. Configure Dependabot for pnpm, GitHub Actions, and Docker. Use compatible, pinned action versions and least-privilege workflow permissions.
@@ -223,4 +261,6 @@ These are target scripts, not commands available in the repository today. All lo
 
 Use six reviewable changes matching the milestones above. Milestones 2 and 3 depend on 1; milestone 4 depends on both. CI basics can arrive with milestone 1, but milestone 5 is complete only after real database/auth/job tests exist. Milestone 6 requires the tested image and externally supplied account/domain configuration.
 
-The initialization is complete when a second developer can follow README from a fresh checkout, run the app with local mail and fixtures, run all checks, and deploy using the service guide. This is the foundation for v1, not a claim that every Essential product requirement has shipped.
+Feature work starts after milestone 4 and can run alongside milestones 5 and 6, in dependency order: items (C08 to C10), users and settings (C03 to C06), then borrowing (C11, C16, C20 to C22), reservations (C12 to C14, C23), pass-on requests (C25), reminders (C24) and account deletion (C07). Screens wait for the high-fidelity designs; see [TODO.md](../../TODO.md).
+
+The initialization is complete when a second developer can follow README from a fresh checkout, run the app with local mail and fixtures, run all checks, and deploy using the service guide. This is the foundation for v1, not a claim that every context card in PRODUCT.md has shipped.

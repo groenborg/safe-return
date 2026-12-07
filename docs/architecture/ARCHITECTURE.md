@@ -1,12 +1,12 @@
 # Shelfed — Technical Architecture
 
-Dec 5, 2026, updated Dec 6, 2026 · @Simon Grønborg Olsen
+Dec 5, 2026, updated Dec 7, 2026 · @Simon Grønborg Olsen
 
-This document describes how Shelfed v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [PRODUCT.md](../product/PRODUCT.md) and its context cards hold. Behaviour and vocabulary live in PRODUCT.md, its [context cards](../product/contexts/) (C01–C24) and [GLOSSARY.md](../product/GLOSSARY.md); E-ids refer to the frozen [SPEC.md](../product/SPEC.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
+This document describes how Shelfed v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [PRODUCT.md](../product/PRODUCT.md) and its context cards hold. PRODUCT.md and its context cards are the source of truth for behaviour: where this document and a card disagree, the card wins and this document is corrected. Behaviour and vocabulary live in PRODUCT.md, its [context cards](../product/contexts/) (C01–C25) and [GLOSSARY.md](../product/GLOSSARY.md); E-ids refer to the frozen [SPEC.md](../product/SPEC.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
 
 ## Summary
 
-One TypeScript codebase produces three things: a React PWA, a JSON API, and a platform operator CLI. The PWA and API are served from a single Render web service in Frankfurt on one origin. Data lives in Neon Postgres (Frankfurt), with account isolation enforced twice: in application code and by Postgres row-level security (RLS). Sign-in is magic-link only, built on Better Auth running inside the API, with mail sent through Resend. Background work (email sending; scheduled sweeps that cancel unverified loans, expire reservations and send due and overdue reminders; the 30-day purge) runs on pg-boss, a job queue stored in the same Postgres database.
+One TypeScript codebase produces three things: a React PWA, a JSON API, and a platform operator CLI. The PWA and API are served from a single Render web service in Frankfurt on one origin. Data lives in Neon Postgres (Frankfurt), with account isolation enforced twice: in application code and by Postgres row-level security (RLS). Sign-in is magic-link only, built on Better Auth running inside the API, with mail sent through Resend. Background work (email sending; scheduled sweeps that cancel deactivated users' claims, check and expire reservations and send due and overdue reminders; the 30-day purge) runs on pg-boss, a job queue stored in the same Postgres database.
 
 ## System context
 
@@ -40,12 +40,12 @@ flowchart LR
 
 | Component | What it is | Responsibilities |
 | --- | --- | --- |
-| **Web app (PWA)** | Vite + React single-page app, installable PWA | Every screen in the v1 screen table: admin screens (desktop and tablet) and borrow, reserve and return screens (phone, ≥ 360 px). Includes the camera QR scanner with manual code entry (C11, E-52), the availability and timeline calendars, and sticker sheets as print or PDF (C09). No offline borrowing: every request, reservation and return goes to the server. |
-| **API** | Hono on Node.js, under `/api` | Auth, authorisation, validation, all business rules (loan requests and approval, reservations, loans, verification, returns, archive, invite, ownership), audit events, enqueueing email. The only thing that talks to the database for users. |
+| **Web app (PWA)** | Vite + React single-page app, installable PWA | Every screen in the v1 screen table: admin screens (desktop and tablet) and borrow, reserve, pass-on and return screens (phone, ≥ 360 px). Includes the camera QR scanner with manual code entry (C11, E-52), the availability and timeline calendars, and sticker sheets as print or PDF (C09). No offline borrowing: every request, reservation and return goes to the server. |
+| **API** | Hono on Node.js, under `/api` | Auth, authorisation, validation, all business rules (loan requests and pass-on requests and their approval, reservations, loans, returns, archive, invite, ownership), audit events, enqueueing email. The only thing that talks to the database for users. |
 | **Worker** | pg-boss consumer in the same Node process | Sends queued emails through Resend with retries. Runs the [scheduled jobs](#scheduled-jobs-c04-c23-c24): cancelling deactivated users' claims (C04), reservation start checks and expiry (C23), due and overdue reminders (C24), and the daily purge of accounts deleted more than 30 days ago (E-36) and of unconfirmed accounts whose sign-up invitation has expired (E-31). |
 | **Platform operator CLI** | Thin Node entry point in the same repo, run from Render Shell; its logic is the API's `operator` module | Exactly two commands (E-38): `create-account <email>` and `restore-account <account-id>`. No web page or endpoint offers these. |
 | **Database** | Neon Postgres 17, Frankfurt | All state: accounts, invitations, users, items, loans, auth sessions and tokens, audit events, job queue. |
-| **Email** | Resend, `eu-west-1` sending region | Magic links, invitations, sign-up invitations, and every email in PRODUCT.md's [Who hears about what](../product/PRODUCT.md#who-hears-about-what): new loan requests, decisions and receipts, loans created for a user, returns handed back, items not back when a reservation starts, due and overdue reminders. Later: reservation confirmation and other X6 notifications. |
+| **Email** | Resend, `eu-west-1` sending region | Magic links, invitations, sign-up invitations, and every email in PRODUCT.md's [Who hears about what](../product/PRODUCT.md#who-hears-about-what): new loan requests, decisions and receipts for loan and pass-on requests, a pass-on request that became a loan request, returns handed back, items not back when a reservation starts and back again later, due and overdue reminders, and the explanation sent when a deactivated user or a deleted account's user asks to sign in. A new pass-on request sends no email: its keeper sees it in the app. Later: reservation confirmation and other X6 notifications. |
 
 ### Code layout
 
@@ -59,7 +59,7 @@ packages/db     Drizzle schema, migrations, RLS policies, DB roles
 packages/shared Zod schemas and types shared by web and API (E-24)
 ```
 
-Backend modules inside `apps/api` follow PRODUCT.md's card groups: `auth`, `accounts`, `users` (with invitations), `items` (with QR codes), `requests` (loan requests and their approval), `reservations`, `loans` (verification, returns), `audit`, `email`, `schedule` (the scheduled jobs), plus `operator` for the two CLI commands. Modules call each other through plain functions, not HTTP; it is one deployable.
+Backend modules inside `apps/api` follow PRODUCT.md's card groups: `auth`, `accounts`, `users` (with invitations), `items` (with QR codes), `requests` (loan requests and pass-on requests and their approval), `reservations`, `loans` (returns), `audit`, `email`, `schedule` (the scheduled jobs), plus `operator` for the two CLI commands. Modules call each other through plain functions, not HTTP; it is one deployable.
 
 ## Technology choices
 
@@ -98,7 +98,7 @@ These vendors process personal data (names, emails, phones of users) and go on t
 Every `/api` request except sign-in, invitation acceptance and health goes through the same middleware chain:
 
 1. **JWT.** Better Auth verifies the signed JWT cookie, with no database read. It carries the user id, account id and role, and lives 1 hour.
-2. **Renewal.** When the JWT has expired, Better Auth loads the session from Postgres (30-day sliding expiry) as `app_auth`, loads the user and their account, and issues a new JWT only if the user is active and the account not deleted; otherwise 401, and the app shows the plain sign-in page. This is the only place deactivation (C04) and account deletion (C07) are checked, so they take effect within an hour.
+2. **Renewal.** When the JWT has expired, Better Auth loads the session from Postgres (30-day sliding expiry) as `app_auth`, loads the user and their account, and issues a new JWT only if the user is active and the account not deleted; otherwise 401, and the app shows the plain sign-in page. Between sign-in and renewal nothing checks deactivation (C04) or account deletion (C07), so they take effect within an hour (C02).
 3. **Transaction.** Open one transaction for the request as `app_user` and run `select set_config('app.account_id', <id>, true)` and `set_config('app.user_id', <id>, true)` from the JWT. All queries in the request run in it.
 4. **Role check.** Route-level guards (`requireRole('admin')`, `requireOwner()`) check the role in the JWT and return 403 (E-21). A role change therefore also takes effect at the next renewal, up to an hour later; accepted for v1, to be revisited with auth after launch.
 5. **Handler.** Validates input with the shared Zod schema, applies the business rule, writes audit events and enqueues jobs, all in the same transaction.
@@ -125,6 +125,7 @@ Neon's pooler runs PgBouncer in transaction mode; `set_config(..., true)` is tra
 
 - **Magic link.** A user enters their email; Better Auth stores a one-time token in `verification_tokens` and the worker emails the link. Hashed storage and the 15-minute expiry are set explicitly (`storeToken: 'hashed'`, `expiresIn`); Better Auth's defaults are plain text and 5 minutes. The email job is enqueued from Better Auth's callback, outside the token write's transaction: if the enqueue fails, sign-in returns an error and the user asks again. Opening it creates a row in `sessions` (30-day sliding expiry) and sets two `HttpOnly`, `Secure`, `SameSite=Lax` cookies: the opaque session token and the signed JWT, valid 1 hour. The JWT is Better Auth's session cookie cache in its JWT form, with a 1-hour max age; confirm the option names against the pinned Better Auth version (initialization milestone 4). Rate-limited by Better Auth's built-in limiter (by default 5 requests a minute on these endpoints) plus our own per-email check: at most 3 magic-link requests for one address in 15 minutes.
 - **No open sign-up.** The magic-link plugin runs with `disableSignUp` set (it is off by default): an email with no user gets the same "check your inbox" response and no email is sent, so the form does not reveal who has an account.
+- **Deactivated users and deleted accounts (C02).** Asking for a link gets the same "check your inbox" response, but the email explains that access is switched off (ask an admin) or that the account has been deleted (ask its owner), and carries no link. A link sent earlier signs nobody in: the user's status and the account are checked again when it is opened, before the session is created, and the visitor lands on the plain sign-in page with no reason given.
 - **Invitations.** Our own `invitations` table, not a Better Auth plugin. Every invitation belongs to an account, but the person opening the link has no session, so the account is not yet known. The API calls `invitation_account(token_hash)` as `app_auth`: a `SECURITY DEFINER` function with a fixed search path that returns only the account id of a valid invitation (not expired, not revoked, not used, not replaced by a resend). The rest runs as `app_user` in one account-scoped transaction under RLS: re-check the invitation, create the user, set `accepted_at`, and start a session.
 - **Account sign-up (E-31).** `create-account <email>` inserts an account with `confirmed_at` null and no name, an invitation with role `owner` and no `invited_by`, an audit event and the email job, in one transaction. Accepting that invitation also sets the account's name and `confirmed_at`. Running the command again for an email with an unconfirmed account replaces the token and expiry on the same invitation.
 - **One account per email (E-33).** The global unique index on `users.email`, checked again when an admin invites.
@@ -134,14 +135,14 @@ Neon's pooler runs PgBouncer in transaction mode; `set_config(..., true)` is tra
 
 No user starts a loan alone (R2). The flows map onto the tables like this:
 
-- **Borrow now (C11) and collect a reservation (C13)** insert `pending` requests and their items: one `kind = loan` request for free items and one `kind = pass_on` request per keeper, recording each keeper's loan in `passes_on_loan_id`. A pending request holds nothing, so it takes no locks. The due-date cap (R5) is checked when it is sent: the shortest max loan period among its items and, when the account's `reservations_block` is set, before anyone else's next reservation. Items someone else has reserved are flagged in the response, not stored (R23).
-- **Approve (C16)** creates one `active` loan per item, sets the request `approved` and, for a collecting request, its reservation `collected`, in one transaction: all or nothing. **Reject** creates nothing.
-- **Approve a pass-on request (C25)**, by its keeper, sets each `passes_on_loan_id` loan `passed_on` (with `returned_at`), creates one `active` loan per item for the requester and sets the request `approved`, in one transaction: all or nothing. When a keeper's loan is returned instead, approving or marking that return (C21, C22) turns its pending pass-on requests into `kind = loan` requests in the same transaction.
+- **Borrow now (C11) and collect a reservation (C13)** insert `pending` requests and their items: one `kind = loan` request for free items and one `kind = pass_on` request per keeper, recording each keeper's loan in `passes_on_loan_id`. A pending request holds nothing, so it takes no locks. The due-date cap (R5) is checked when it is sent: the shortest max loan period among its items and, when the account's `reservations_block` is set, before anyone else's next reservation. Items someone else has reserved are flagged in the response, not stored (R23). Collecting first checks the reservation's pick-up audience: the reserver, a user whose email is in `reservation_audience_emails`, or anyone in the account for an open reservation, whose consent is stored as `open_consent_at`. The collecting request's due date is the reservation's end.
+- **Approve (C16)** creates one `active` loan per item, sets the request `approved` and, for a collecting request, marks its items `collected` in `reservation_items`, in one transaction: all or nothing. The reservation becomes `collected` once every item is collected or dropped, with at least one collected. **Reject** creates nothing.
+- **Approve a pass-on request (C25)**, by its keeper, sets each `passes_on_loan_id` loan `passed_on` (with `returned_at`), creates one `active` loan per item for the requester and sets the request `approved`, in one transaction: all or nothing. When a keeper's loan is returned instead, approving or marking that return (C21, C22) turns its pending pass-on requests into `kind = loan` requests in the same transaction, clears `keeper_user_id` and emails the requester.
 - **Return (C20)** sets `awaiting_check`. **Approve a return (C21)** or **mark returned (C22)** sets `returned`. Until then the loan is current and the item occupied (R13).
 
 **Item locks.** Every transaction that claims items for a period (reserve C12, early collection C13, approve C16, approve a pass-on C25) first locks the item rows: `SELECT id FROM items WHERE id = ANY($1) ORDER BY id FOR UPDATE`. Then, in the same transaction, it checks in SQL that each item:
 
-- is not archived;
+- is not archived, and the due date is still in the future;
 - has no current loan (R1), or, for a pass-on, still has the keeper's `active` loan named in the request;
 - for a reservation, has no reserved reservation overlapping the period;
 - when the account's `reservations_block` is set: for a loan, has no one else's started reservation and no one else's reservation before the due date; for a reservation, has no current loan whose period (`borrowed_at` to `due_at`) overlaps it.
@@ -162,19 +163,19 @@ pg-boss cron schedules start short sweeps on queues with the `singleton` policy,
 
 | Job | Runs | What it does |
 | --- | --- | --- |
-| Reservation start (C23) | Every minute | For reserved reservations that have started and have no `start_checked_at`: if an item still has a current loan, clears `expires_at` and emails the borrower and every admin. Then sets `start_checked_at`. |
-| Expire reservations (C23) | Every minute | Expires reserved reservations whose `expires_at` has passed with no pending collecting request; their items are freed. |
+| Reservation start (C23) | Every minute | For reserved reservations that have started and have no `start_checked_at`: if an item still has a current loan, emails the reserving user and every admin; that item waits for its own window, the free items can be collected as usual. Then sets `start_checked_at`. |
+| Expire reservations (C23) | Every minute | Expires reserved reservations whose `expires_at` has passed with no pending or approved collecting request; their items are freed. Drops a single item (`reservation_items.status = dropped`) that was still on loan at the start and is not back by the reservation's end, or not collected within its own `expires_at`. A reservation whose items are all collected or dropped, with at least one collected, becomes `collected`. |
 | Reminders (C24) | Every 15 minutes | Emails the borrower of an active loan due within 24 hours, once (`due_reminder_sent_at`); and of an overdue loan, first when it becomes overdue and then once a day in the account's time zone (`overdue_reminder_sent_at`). |
 | Deactivated users' claims (C04) | Every 5 minutes | Cancels pending loan requests and reserved reservations of deactivated users and frees their items. Deactivation cancels them at once; this catches any made in the hour the user's JWT still worked. |
 | Purge (E-31, E-36) | Daily | See [Account deletion, purge and restore](#account-deletion-purge-and-restore-e-36-e-38). |
 
-Two events set a reservation's 2-hour window in their own transaction rather than in a sweep: approving or marking a return (C21, C22) sets `expires_at` to now + 2 hours on a started reservation of the item whose `expires_at` is empty, once none of its items has a current loan; rejecting a collecting request (C16) after the window has passed starts a new one from the rejection (C13).
+Two events set a reservation's 2-hour window in their own transaction rather than in a sweep: approving or marking a return (C21, C22), when a started reservation was waiting for the item, sets that item's own `reservation_items.expires_at` to now + 2 hours and emails the reserving user; rejecting a collecting request (C16) after the window has passed starts a new one from the rejection (C13). Cancelling a collecting request (C15) never starts a new window: if it has passed, the reservation, or the late item, expires in that same transaction.
 
 The sweeps are idempotent: each reads the state, changes it and records what it sent in one transaction, so a crash or a repeated run sends nothing twice.
 
 ### Audit trail (R21, E-23)
 
-An append-only `audit_events` table, written by the handler in the same transaction as the change: `account_id`, `actor_user_id`, `action` (the list in data-model.dbml, e.g. `item.archived`, `loan_request.created`, `loan_request.approved`, `reservation.created`, `reservation.expired`, `loan.created`, `loan.picked_up`, `loan.cancelled`, `loan.return_started`, `loan.returned`, `user.deactivated`, `ownership.transferred`), `entity_type`, `entity_id`, `changes` (jsonb with before / after for updates), `at`. `app_user` may only `INSERT` and `SELECT` it. Scheduled jobs and the operator CLI write events with no actor. Item detail and loan history read from it. Events are removed only by the account purge.
+An append-only `audit_events` table, written by the handler in the same transaction as the change: `account_id`, `actor_user_id`, `action` (the list in data-model.dbml, e.g. `item.archived`, `loan_request.created`, `loan_request.approved`, `loan_request.converted`, `reservation.created`, `reservation.expired`, `loan.created`, `loan.passed_on`, `loan.return_started`, `loan.returned`, `user.deactivated`, `ownership.transferred`), `entity_type`, `entity_id`, `changes` (jsonb with before / after for updates), `at`. `app_user` may only `INSERT` and `SELECT` it. Scheduled jobs and the operator CLI write events with no actor. Item detail and loan history read from it. Events are removed only by the account purge.
 
 ### Account deletion, purge and restore (E-36, E-38)
 
@@ -190,11 +191,11 @@ An append-only `audit_events` table, written by the handler in the same transact
 
 ### Time zones (E-28)
 
-All timestamps are `timestamptz`, written in UTC. The API returns ISO-8601 UTC strings plus the account's time zone; the PWA formats them with `Intl.DateTimeFormat` in that zone. Due dates and reservation periods are picked as dates and times in the account's time zone and converted to UTC by the API. The scheduled jobs use the account's `time_zone` for "midnight" (C19) and "once a day" (C24).
+All timestamps are `timestamptz`, written in UTC. The API returns ISO-8601 UTC strings plus the account's time zone; the PWA formats them with `Intl.DateTimeFormat` in that zone. Due dates and reservation periods are picked as dates and times in the account's time zone and converted to UTC by the API. The scheduled jobs use the account's `time_zone` for "once a day" (C24).
 
 ### Performance (E-27)
 
-Lists are paginated on the server (keyset pagination, 50 rows a page), with indexes on `(account_id, name)`, `(account_id, asset_tag)`, `loans (account_id, user_id)`, `loans (account_id, status, due_at)` for the Overdue filter and reminders, and `reservations (account_id, status, expires_at)` for the expiry sweep. Calendars read loans and reservations for one item or one date range. At up to 1,000 items and 500 users in one account this comfortably meets the 2-second target on a single instance.
+Lists are paginated on the server (keyset pagination, 50 rows a page), with indexes on `(account_id, name)`, `(account_id, asset_tag)`, `loans (account_id, user_id)`, `loans (account_id, status, due_at)` for the Overdue filter and reminders, and `reservations (account_id, status, expires_at)` and `reservation_items (account_id, status, expires_at)` for the expiry sweep. Calendars read loans and reservations for one item or one date range. At up to 1,000 items and 500 users in one account this comfortably meets the 2-second target on a single instance.
 
 ### Security baseline
 
@@ -221,7 +222,7 @@ Due dates, reservations, QR stickers and scanning, part of notifications and ret
 | Extra | What the architecture already provides | What it will add |
 | --- | --- | --- |
 | X1 Extending loans | Due dates and the item-lock overlap check | An extend action that re-checks the item up to the new due date under the item lock |
-| X2 More reservation features | Reservations and the same check | Changing dates; suggesting a free identical item or shorter dates on a clash |
+| X2 More reservation features | Reservations and the same check | An admin reserving for a user; changing dates; suggesting a free identical item or shorter dates on a clash |
 | X3 Sticker management | QR codes and sticker PDFs in the browser; `/q/:id` routing | Label-printer layouts, pre-printed blank stickers, damaged-sticker reports, scan to return |
 | X4 Borrower phone app | The PWA and its scanner | Phone app tabs |
 | X5 Admin dashboard | Indexed loan and reservation queries | Dashboard queries and screen |

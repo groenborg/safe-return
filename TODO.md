@@ -17,8 +17,8 @@ What to build is in [PRODUCT.md](docs/product/PRODUCT.md) and its [context cards
 
 - [ ] **Use Wayfinder to break down a full implementation plan into tasks**
   - Input: PRODUCT.md and its context cards, ARCHITECTURE.md, data-model.dbml, SERVICE_SETUP.md and the high-fidelity designs.
-  - Output: an ordered list of implementation tasks, each small enough to review on its own, with what it depends on, the cards (C01–C24) and rules (R1–R21) it covers, and how to tell it is done.
+  - Output: an ordered list of implementation tasks, each small enough to review on its own, with what it depends on, the cards (C01–C25) and rules (R1–R23) it covers, and how to tell it is done.
   - Cover the foundation (workspace, database and roles, RLS, auth, job queue, CI, deployment) as well as every context card and screen.
-  - It replaces [INITIALIZATION_PLAN.md](docs/development/INITIALIZATION_PLAN.md), which predates PRODUCT.md. Use its milestones as a starting point for the foundation tasks, then retire it.
-  - The foundation tasks need no designs and can be planned first; screen tasks wait for the high-fidelity designs.
+  - The foundation is already planned in [INITIALIZATION_PLAN.md](docs/development/INITIALIZATION_PLAN.md), brought in line with PRODUCT.md on 7 Dec 2026, and does not wait for this breakdown. Start from its milestones and its module-to-card table; retire it once the tasks here cover it.
+  - The foundation tasks need no designs; screen tasks wait for the high-fidelity designs.
   - **Done when:** every card and screen is covered by at least one task, and the tasks are added to this file or linked from it.

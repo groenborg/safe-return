@@ -2,7 +2,7 @@
 
 Status: implementation runbook for the [initialization plan](INITIALIZATION_PLAN.md). Referenced scripts, environment validation, Dockerfile, and Blueprint are planned deliverables and do not exist yet. No service has been provisioned by this document.
 
-Prepared 5 December 2026; updated 6 December 2026 for the v1 scope in [PRODUCT.md](../product/PRODUCT.md) (loan requests, reservations, scheduled jobs, reminders, QR scanner). Use [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) for approved vendor choices and data-location decisions. All domains below are placeholders.
+Prepared 5 December 2026; updated 7 December 2026 for the v1 scope in [PRODUCT.md](../product/PRODUCT.md) and its context cards (loan requests, pass-on requests, reservations, scheduled jobs, reminders, QR scanner). Use [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) for approved vendor choices and data-location decisions. All domains below are placeholders.
 
 ## 1. Prerequisites and decisions
 
@@ -114,7 +114,7 @@ Connection inventory:
 
 Worker retries must use a stable idempotency key and classify permanent versus transient failures. Queue payloads may contain sensitive links even when verification records store hashes: restrict queue access, avoid payload logging, and delete completed and failed jobs within 7 days of creation.
 
-**Volume.** Size the Resend plan for v1's notifications, not just sign-in: every new loan request and every handed-back return emails every admin of the account, and borrowers get a due reminder, an overdue email and then one a day until the item is back ([Who hears about what](../product/PRODUCT.md#who-hears-about-what)). Estimate from the expected accounts, admins per account and loans a day, and check the plan's daily and monthly limits.
+**Volume.** Size the Resend plan for v1's notifications, not just sign-in: every new loan request and every handed-back return emails every admin of the account, borrowers get a receipt or a rejection for every decided request, and a due reminder, an overdue email and then one a day until the item is back ([Who hears about what](../product/PRODUCT.md#who-hears-about-what)). Estimate from the expected accounts, admins per account and loans a day, and check the plan's daily and monthly limits.
 
 Local development and CI use captured mail; they need no production Resend key and must never send fixture mail to real recipients.
 
@@ -171,17 +171,17 @@ Run against the final HTTPS domain using operator-controlled test accounts:
 - [ ] Deep links load the PWA; unknown API routes return JSON 404 responses rather than HTML.
 - [ ] Render Shell can run `node apps/cli/dist/index.js create-account operator-controlled@example.com`.
 - [ ] The email arrives from the verified sender; acceptance confirms the account, creates its owner and opens a signed-in screen.
-- [ ] An existing user can request a magic link; an unknown email receives the same response and no email.
+- [ ] An existing user can request a magic link; an unknown email receives the same response and no email; a deactivated user receives the same response and an email explaining why, with no link.
 - [ ] Expired/reused/revoked links fail; authentication links and API responses never enter service-worker caches.
 - [ ] Deactivation/deletion ends access at the next JWT renewal (within an hour); a restored account requires fresh sign-in.
 - [ ] A second fixture account cannot access the first account's rows. Run destructive isolation/purge tests in the test environment.
 - [ ] A failed email send retries; a deliberately rolled-back transaction produces no job.
-- [ ] The scheduled jobs are registered and run (cancel unverified loans, reservation start, expire reservations, reminders, purge), each visible in the logs with its run time and counts. With a test account in a time zone other than the server's, an unverified loan is cancelled at that account's midnight and a reservation left uncollected expires 2 hours after its start, with an audit event with no actor.
+- [ ] The scheduled jobs are registered and run (deactivated users' claims, reservation start, expire reservations, reminders, purge), each visible in the logs with its run time and counts. A reservation left uncollected expires 2 hours after its start, with an audit event with no actor; a pending loan request sent by a just-deactivated user is cancelled within minutes; with a test account in a time zone other than the server's, an overdue loan gets one reminder a day by that account's calendar.
 - [ ] The manifest and icons support installation; offline actions clearly fail without claiming a borrow/return succeeded.
 - [ ] CI failure blocks auto-deployment, and migration failure leaves the prior healthy service running.
 - [ ] Restore history is configured, and the restore drill below has been performed.
 
-As feature endpoints are added, extend these checks to cover concurrent approvals and reservations of the same item, API role guards, reminders, and purge behavior through the actual endpoints. Do not claim the initial skeleton provides unimplemented product flows.
+As feature endpoints are added, extend these checks to cover concurrent approvals and reservations of the same item, pass-on requests, API role guards, reminders, and purge behavior through the actual endpoints. Do not claim the initial skeleton provides unimplemented product flows.
 
 ## 9. Operating notes
 
