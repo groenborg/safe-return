@@ -65,7 +65,7 @@ tr.sel td{background:#f1f1f1}
 <div class="sl">TO DO</div>
 <a href="D-Requests.dc.html">Requests<span class="n">3</span></a><a href="D-Returns.dc.html">Returns<span class="n">2</span></a>
 <div class="sl">MANAGE</div>
-<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-NewLoan.dc.html">New loan</a><a class="on" href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
+<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a class="on" href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
 <div class="sl">BORROW</div>
 <a href="D-Borrow.dc.html">Browse</a><a href="D-Borrow.dc.html">My loans</a>
 <div style="margin-top:auto;border-top:1px solid #e5e5e5;padding-top:12px"><div style="font-size:14px;font-weight:600;padding:0 12px">Mette Lund</div><div class="mut" style="font-size:12px;padding:0 12px">Owner</div><a href="#">Sign out</a></div>
@@ -75,26 +75,27 @@ tr.sel td{background:#f1f1f1}
 <a href="D-Users.dc.html" style="font-size:14px">← Users</a>
 <div class="top" style="align-items:flex-start">
 <div style="display:flex;flex-direction:column;gap:6px"><div class="hd"><h1>Anna Holm</h1><span class="badge">Member</span><span class="badge">Active</span></div><span class="mut">anna@studio.dk · +45 20 30 40 50 · Joined 1 Oct 2026</span></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn p" href="D-NewLoan.dc.html">New loan</a><button class="btn" type="button">Edit</button><a class="btn" href="D-Dialogs.dc.html">Deactivate</a></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button">Edit</button><a class="btn" href="D-Dialogs.dc.html">Deactivate</a></div>
 </div>
 <div class="cols">
 <div class="c2">
 <section style="display:flex;flex-direction:column;gap:10px">
-<div class="hd"><h2>Current loans (3)</h2><span class="tag">C19</span><span class="tag">C22</span><span class="tag">C24</span></div>
+<div class="top"><div class="hd"><h2>Current loans (3)</h2><span class="tag">C22</span><span class="tag">C24</span><span class="tag">R22</span></div><a class="btn s" href="D-Dialogs.dc.html">Mark selected returned (2)</a></div>
 <div class="tw" style="border:2px solid #222"><table>
-<thead><tr><th>Item</th><th>Status</th><th>Since</th><th>Due</th><th><span class="vh">Actions</span></th></tr></thead>
+<thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>Item</th><th>Status</th><th>Since</th><th>Due</th><th><span class="vh">Links</span></th></tr></thead>
 <tbody>
-<tr><td><a href="D-Item.dc.html" style="font-weight:600">Sony A7 III</a> <span class="mut" style="font-size:12px">CAM-004</span></td><td><span class="badge wait">Awaiting check</span></td><td>9 Dec</td><td>Sat 12 Dec, 17:00</td><td style="text-align:right"><a class="btn s" href="D-Returns.dc.html">In Returns</a> <a class="btn s" href="D-Dialogs.dc.html">Mark returned</a></td></tr>
-<tr><td><a href="D-Item.dc.html" style="font-weight:600">Zoom H6 recorder</a> <span class="mut" style="font-size:12px">AUD-011</span></td><td><span class="badge od">! Overdue</span></td><td>2 Dec</td><td>Mon 7 Dec, 17:00</td><td style="text-align:right"><a class="btn s" href="D-Dialogs.dc.html">Mark returned</a></td></tr>
-<tr><td><a href="D-Item.dc.html" style="font-weight:600">Manfrotto tripod</a> <span class="mut" style="font-size:12px">TRI-003</span></td><td><span class="badge wait">Awaiting pick-up</span></td><td class="mut">—</td><td>Fri 11 Dec, 17:00</td><td style="text-align:right"><a class="btn s" href="D-Dialogs.dc.html">Cancel loan</a></td></tr>
+<tr><td><input type="checkbox" aria-label="Select Sony A7 III"></td><td><a href="D-Item.dc.html" style="font-weight:600">Sony A7 III</a> <span class="mut" style="font-size:12px">CAM-004</span></td><td><span class="badge wait">Awaiting check</span></td><td>9 Dec</td><td>Sat 12 Dec, 17:00</td><td style="text-align:right"><a href="D-Returns.dc.html">In Returns</a></td></tr>
+<tr class="sel"><td><input type="checkbox" checked aria-label="Select Zoom H6 recorder"></td><td><a href="D-Item.dc.html" style="font-weight:600">Zoom H6 recorder</a> <span class="mut" style="font-size:12px">AUD-011</span></td><td><span class="badge od">! Overdue</span></td><td>2 Dec</td><td>Mon 7 Dec, 17:00</td><td></td></tr>
+<tr class="sel"><td><input type="checkbox" checked aria-label="Select Manfrotto tripod"></td><td><a href="D-Item.dc.html" style="font-weight:600">Manfrotto tripod</a> <span class="mut" style="font-size:12px">TRI-003</span></td><td><span class="badge">On loan</span></td><td>4 Dec</td><td>Fri 11 Dec, 17:00</td><td></td></tr>
 </tbody></table></div>
 </section>
 <section style="display:flex;flex-direction:column;gap:10px">
-<div class="hd"><h2>Requests and reservations</h2><span class="tag">C14</span><span class="tag">C04</span></div>
+<div class="hd"><h2>Requests and reservations</h2><span class="tag">C14</span><span class="tag">C04</span><span class="tag">C25</span></div>
 <div class="tw"><table>
 <thead><tr><th>What</th><th>Items</th><th>When</th><th><span class="vh">Actions</span></th></tr></thead>
 <tbody>
-<tr><td><span class="badge wait">Pending request</span></td><td>Sony A7 III, Rode NTG3</td><td>Due Sat 12 Dec · sent today 14:30</td><td style="text-align:right"><a class="btn s" href="D-Requests.dc.html">Open in Requests</a></td></tr>
+<tr><td><span class="badge wait">Loan request</span></td><td>Sony A7 III, Rode NTG3</td><td>Due Sat 12 Dec · sent today 14:30</td><td style="text-align:right"><a class="btn s" href="D-Requests.dc.html">Open in Requests</a></td></tr>
+<tr><td><span class="badge wait">Pass-on request</span></td><td>Aputure 120d · to Jonas Berg</td><td>Due Wed 16 Dec · sent today 14:31</td><td class="mut" style="text-align:right;font-size:13px">Jonas decides</td></tr>
 <tr><td><span class="badge res">Reservation</span></td><td>DJI RS 3 gimbal</td><td>Mon 4 Jan → Fri 8 Jan</td><td style="text-align:right"><a class="btn s" href="D-Dialogs.dc.html">Cancel</a></td></tr>
 </tbody></table></div>
 </section>
@@ -123,7 +124,7 @@ tr.sel td{background:#f1f1f1}
 <strong style="color:#1f1f1f">Variants</strong>
 <span>Owner's page: no Deactivate or role change; "Transfer ownership first" links to Settings.</span>
 <span>Deactivated user: badge Deactivated, button Reactivate.</span>
-<span>Deactivate is blocked while she has a current loan; once allowed, the dialog lists the requests and reservations it will cancel (C04).</span>
+<span>Deactivate is blocked while she has a current loan; once allowed, the dialog lists the loan requests, pass-on requests and reservations it will cancel (C04).</span>
 </div>
 </aside>
 </div>

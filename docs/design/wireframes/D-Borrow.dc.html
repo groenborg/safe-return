@@ -65,7 +65,7 @@ tr.sel td{background:#f1f1f1}
 <div class="sl">TO DO</div>
 <a href="D-Requests.dc.html">Requests<span class="n">3</span></a><a href="D-Returns.dc.html">Returns<span class="n">2</span></a>
 <div class="sl">MANAGE</div>
-<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-NewLoan.dc.html">New loan</a><a href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
+<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
 <div class="sl">BORROW</div>
 <a class="on" href="D-Borrow.dc.html">Browse</a><a href="D-Borrow.dc.html">My loans</a>
 <div style="margin-top:auto;border-top:1px solid #e5e5e5;padding-top:12px"><div style="font-size:14px;font-weight:600;padding:0 12px">Mette Lund</div><div class="mut" style="font-size:12px;padding:0 12px">Owner</div><a href="#">Sign out</a></div>
@@ -78,32 +78,35 @@ tr.sel td{background:#f1f1f1}
 <div class="flt">
 <div class="fld" style="flex:1 1 260px"><label class="lb" for="bq">Search</label><input id="bq" class="in" placeholder="Search equipment"></div>
 <div class="fld"><label class="lb" for="bc">Category</label><select id="bc" class="in" style="min-width:150px"><option>All categories</option></select></div>
-<label style="font-size:13px;display:flex;gap:6px;align-items:center;height:40px"><input type="checkbox" checked> Only available</label>
+<label style="font-size:13px;display:flex;gap:6px;align-items:center;height:40px"><input type="checkbox"> Only available</label>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px">
 <a href="#" style="background:#fff;border:2px solid #222;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Sony A7 III</strong><span class="mut" style="font-size:13px">Camera · CAM-005</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge">Available</span><span class="mut" style="font-size:12px">✓ In request</span></span></a>
-<a href="#" style="background:#fff;border:2px solid #222;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Rode NTG3</strong><span class="mut" style="font-size:13px">Audio · AUD-002</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge">Available</span><span class="mut" style="font-size:12px">Reserved from Mon 14</span></span></a>
+<a href="#" style="background:#fff;border:2px solid #222;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Rode NTG3</strong><span class="mut" style="font-size:13px">Audio · AUD-002</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge">Available</span><span class="mut" style="font-size:12px">⚑ Reserved from Mon 14</span></span></a>
 <a href="#" style="background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>DJI RS 3 gimbal</strong><span class="mut" style="font-size:13px">Support · SUP-001</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge res">Reserved</span></span></a>
 <a href="#" style="background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Manfrotto tripod</strong><span class="mut" style="font-size:13px">Support · TRI-003</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge">Available</span></span></a>
-<a href="#" style="background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Aputure 120d</strong><span class="mut" style="font-size:13px">Lighting · LGT-007</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge off">On loan</span></span></a>
-<a href="#" style="background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Zoom H6 recorder</strong><span class="mut" style="font-size:13px">Audio · AUD-011</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge od">! Overdue</span></span></a>
+<a href="#" style="background:#fff;border:2px solid #222;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Aputure 120d</strong><span class="mut" style="font-size:13px">Lighting · LGT-007</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge off">On loan</span><span class="mut" style="font-size:12px">Jonas Berg · ✓ In request</span></span></a>
+<a href="#" style="background:#fff;border:1.5px solid #ddd;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-decoration:none"><div class="img" style="height:100px">photo</div><strong>Zoom H6 recorder</strong><span class="mut" style="font-size:13px">Audio · AUD-011</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="badge wait">Awaiting check</span><span class="mut" style="font-size:12px">Can't be added</span></span></a>
 </div>
-<p class="mut" style="font-size:13px">Opening a card shows the item page with its availability calendar, Borrow now and Reserve for later (as on the phone).</p>
+<p class="mut" style="font-size:13px">Opening a card shows the item page with its availability calendar, Borrow now (or Ask to pass it on) and Reserve for later, as on the phone.</p>
 </section>
 <aside class="c1" style="max-width:380px">
 <section class="box k">
-<div class="hd"><h2>Loan request (2)</h2><span class="tag">C11</span><span class="tag">R5</span></div>
+<div class="hd"><h2>Borrow (3)</h2><span class="tag">C11</span><span class="tag">R5</span><span class="tag">R23</span></div>
 <div style="display:flex;justify-content:space-between;font-size:14px"><span><strong>Sony A7 III</strong> <span class="mut">max 7 days</span></span><button class="btn s g" type="button">Remove</button></div>
-<div style="display:flex;justify-content:space-between;font-size:14px"><span><strong>Rode NTG3</strong> <span class="mut">reserved Mon 14</span></span><button class="btn s g" type="button">Remove</button></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span><strong>Rode NTG3</strong> <span class="mut">⚑ reserved by someone, Mon 14</span></span><button class="btn s g" type="button">Remove</button></div>
+<div style="display:flex;justify-content:space-between;font-size:14px"><span><strong>Aputure 120d</strong> <span class="mut">Jonas Berg has it</span></span><button class="btn s g" type="button">Remove</button></div>
 <div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label class="lb" for="bd">Due date</label><input id="bd" class="in" value="Sat 12 Dec"></div><div class="fld" style="width:96px"><label class="lb" for="bt">Time</label><input id="bt" class="in" value="17:00"></div></div>
-<p class="mut" style="font-size:12px">Latest: Mon 14 Dec, 08:59 (Rode NTG3 is reserved from 09:00).</p>
-<button class="btn p" type="button">Send loan request</button>
+<p class="mut" style="font-size:12px">Latest: Wed 16 Dec, 14:30 (Sony A7 III: 7 days).</p>
+<p style="font-size:13px;margin:0">Sends <strong>1 loan request</strong> to the admins (Sony A7 III, Rode NTG3) and <strong>1 pass-on request</strong> to Jonas Berg (Aputure 120d).</p>
+<button class="btn p" type="button">Send</button>
 <button class="btn" type="button">Reserve these for later instead</button><p class="mut" style="font-size:12px">Reserve opens date pickers (C12).</p>
 </section>
 <section class="box">
 <div class="hd"><h2>My loans</h2></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px"><div><strong>Zoom H6 recorder</strong><br><span class="mut" style="font-size:13px">Was due Mon 7 Dec</span></div><span class="badge od">! Overdue</span></div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px"><div><strong>2 items</strong><br><span class="mut" style="font-size:13px">Request sent 14:30</span></div><span class="badge wait">Waiting for approval</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px"><div><strong>2 items</strong><br><span class="mut" style="font-size:13px">Loan request sent 14:30</span></div><span class="badge wait">Waiting for approval</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px"><div><strong>Ben Kofod asks for Sony A7 III</strong><br><span class="mut" style="font-size:13px">Requests for your items</span></div><a class="btn s p" href="#">Review</a></div>
 <p class="mut" style="font-size:12px">On desktop My loans is its own page with the same sections as the phone.</p>
 </section>
 </aside>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mobile pass on</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1f1f1f}
+a{color:#1f1f1f}a:hover{color:#000}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #222;border-radius:8px;background:#fff;font:600 14px Inter,sans-serif;color:#1f1f1f;text-decoration:none;box-sizing:border-box;white-space:nowrap}
+.btn.p{background:#222;color:#fff}
+.btn.s{min-height:34px;padding:0 12px;font-size:13px}
+.btn.g{border-color:transparent}
+.btn[disabled]{border-color:#bbb;color:#6b6b6b;background:#f2f2f2}
+.in{height:44px;border:1.5px solid #9a9a9a;border-radius:8px;padding:0 12px;font:15px Inter,sans-serif;box-sizing:border-box;width:100%;background:#fff;color:#1f1f1f}
+.tag{font:600 11px/1 ui-monospace,monospace;color:#1d4ed8;background:#e8eefc;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.new{font:700 11px/1 Inter,sans-serif;color:#9a3412;background:#ffedd5;padding:3px 6px;border-radius:4px;white-space:nowrap}
+.mut{color:#5c5c5c;font-size:14px;line-height:1.5;margin:0}
+.img{background:#e6e6e6;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#5c5c5c;font-size:12px;flex-shrink:0}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border:1.5px solid #222;border-radius:999px;padding:3px 10px;white-space:nowrap;background:#fff}
+.badge.off{border-style:dashed;color:#4a4a4a;border-color:#767676}
+.badge.res{background:repeating-linear-gradient(135deg,#fff 0 4px,#e4e4e4 4px 8px)}
+.badge.od{background:#222;color:#fff}
+.badge.wait{border-style:dotted;border-width:2px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:9px 0;border-bottom:1px solid #eee}
+.note{border:1.5px dashed #9a9a9a;border-radius:8px;padding:12px 14px;font-size:13px;color:#5c5c5c;line-height:1.5}
+.hl{border:2px solid #222;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.5;background:repeating-linear-gradient(135deg,#fff 0 6px,#f1f1f1 6px 12px)}
+.lb{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.sec{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5c5c5c}
+.cap{display:flex;flex-direction:column;gap:6px;width:360px}
+.cap h2{margin:0;font-size:16px;font-weight:700}
+.ph{width:360px;height:740px;border:2px solid #222;border-radius:28px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
+.bar{height:56px;border-bottom:1.5px solid #ddd;display:flex;align-items:center;gap:12px;padding:0 16px;font-weight:700;font-size:17px;flex-shrink:0}
+.bar a{text-decoration:none}
+.tabs{height:64px;border-top:1.5px solid #ddd;display:flex;flex-shrink:0;margin-top:auto}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;text-decoration:none;color:#5c5c5c}
+.tabs a.on{color:#1f1f1f;font-weight:700}
+.ico{width:22px;height:22px;border:1.8px solid currentColor;border-radius:6px}
+.bd{padding:14px 16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.row{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid #eee;text-decoration:none;color:inherit}
+.chip{font-size:13px;border:1.5px solid #9a9a9a;border-radius:999px;padding:6px 12px;white-space:nowrap;background:#fff}
+.chip.on{background:#222;color:#fff;border-color:#222}
+.seg{display:flex;margin:12px 16px 4px;border:1.5px solid #222;border-radius:8px;overflow:hidden;flex-shrink:0}
+.seg a{flex:1;text-align:center;padding:9px;font-size:14px;font-weight:600;text-decoration:none}
+.seg a.on{background:#222;color:#fff}
+.card{border:1.5px solid #9a9a9a;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:11px 16px;border-bottom:1px solid #eee;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:12px;text-align:center}
+.cal span{padding:6px 0;border-radius:6px}
+.cal .h{font-weight:700;color:#5c5c5c}
+.cal .x{color:#9a9a9a;text-decoration:line-through}
+.cal .r{background:repeating-linear-gradient(135deg,#fff 0 3px,#d6d6d6 3px 6px);border:1px solid #9a9a9a}
+.cal .l{background:#555;color:#fff}
+.cal .s{background:#222;color:#fff;font-weight:700}
+.cal .t{outline:2px solid #222}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:12px}
+</style>
+</helmet>
+<div style="width:2040px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>1 · Item on loan</h2><span class="tag">C11</span></div>
+<p class="mut">Ben opens an item Jonas has. He can ask Jonas to pass it on, no admin involved.</p>
+<div class="ph">
+
+<div class="bar"><a href="#" aria-label="Back">←</a>Item</div>
+<div class="bd" style="gap:12px">
+<div class="img" style="height:130px">photo placeholder</div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:21px">Aputure 120d</h1><span class="badge off">On loan</span></div>
+<div><div class="kv"><span class="mut">Asset tag</span><span>LGT-007</span></div><div class="kv"><span class="mut">Has it</span><span>Jonas Berg</span></div><div class="kv"><span class="mut">Max loan period</span><span>14 days</span></div></div>
+<p class="mut" style="font-size:13px">Jonas decides. If he agrees, his loan ends and yours starts, with your own due date.</p>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Ask Jonas to pass it on</a><a class="btn" href="#">Reserve for later</a></div>
+</div>
+<nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>2 · Keeper's My loans</h2><span class="tag">C25</span></div>
+<p class="mut">Jonas sees the request under Requests for your items. No email.</p>
+<div class="ph">
+
+<div class="bar">My loans</div>
+<div class="seg" role="tablist"><a class="on" href="#" role="tab" aria-selected="true">Current</a><a href="#" role="tab">History</a></div>
+<div class="bd" style="gap:8px;padding-top:8px">
+<div class="sec">Requests for your items (1)</div>
+<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Ben Kofod asks for</strong><span class="badge wait">Waiting for you</span></div><span style="font-size:14px">Aputure 120d</span><span class="mut" style="font-size:12px">Sent today 14:34 · his due date Wed 16 Dec, 17:00</span><a class="btn p s" href="#">Review</a></div>
+<div class="sec">On loan</div>
+<div class="card" style="padding:9px 12px;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:14px">Aputure 120d</strong><span class="badge">On loan</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mut" style="font-size:12px">Due Mon 14 Dec, 17:00</span><button class="btn s" type="button">Return</button></div></div>
+<div class="card" style="padding:9px 12px;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="font-size:14px">Zoom H6 recorder</strong><span class="badge od">! Overdue</span></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="mut" style="font-size:12px">Was due Mon 7 Dec, 17:00</span><button class="btn s" type="button">Return</button></div></div>
+<p class="mut" style="font-size:12px">Requests wait until Jonas answers, Ben cancels, or Jonas returns the item instead.</p>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>3 · Approve or reject</h2><span class="tag">C25</span><span class="tag">R13</span></div>
+<p class="mut">All or nothing. Jonas's loan ends as passed on, with no return check.</p>
+<div class="ph">
+
+<div class="bar"><a href="#" aria-label="Back">←</a>Pass on</div>
+<div class="bd" style="gap:12px">
+<h1 style="margin:0;font-size:22px">Pass Aputure 120d on to Ben Kofod?</h1>
+<div><div class="kv"><span class="mut">Ben's due date</span><strong>Wed 16 Dec, 17:00</strong></div><div class="kv"><span class="mut">Your loan</span><span>Ends now, as passed on</span></div></div>
+<div class="hl" style="padding:8px 10px"><span aria-hidden="true">⚑</span> Sara Iversen has reserved it from Wed 16 Dec, 08:00.</div>
+<p class="mut" style="font-size:13px">Hand it to Ben yourself. It doesn't go back to the admins.</p>
+<div class="fld"><label class="lb" for="rr">Reason if you reject (optional)</label><input id="rr" class="in" placeholder="e.g. I need it until Friday"></div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><button class="btn p" type="button">Approve: pass it on</button><button class="btn" type="button">Reject</button></div>
+</div>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>4 · Requester's receipt</h2><span class="tag">C25</span></div>
+<p class="mut">Ben gets a receipt by email and in My loans; Jonas's loan moves to his History.</p>
+<div class="ph">
+
+<div class="bar">Receipt</div>
+<div class="bd" style="gap:12px">
+<div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></div>
+<h1 style="margin:0;font-size:23px">Jonas passed Aputure 120d on to you</h1>
+<div><div class="kv"><span class="mut">Due</span><strong>Wed 16 Dec, 17:00</strong></div><div class="kv"><span class="mut">Approved by</span><span>Jonas Berg (keeper)</span></div><div class="kv"><span class="mut">Approved</span><span>Wed 9 Dec, 15:02</span></div></div>
+<div class="card" style="border:2px solid #222"><span class="sec">Return it to</span><span style="font-size:16px;font-weight:700">Cabinet D, shelf 1</span></div>
+<p class="mut" style="font-size:13px">A copy is in your email.</p>
+<a class="btn p" href="#" style="margin-top:auto">Go to My loans</a>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>5 · Other outcomes</h2><span class="tag">C25</span><span class="tag">C15</span></div>
+<p class="mut">What Ben sees in My loans when Jonas rejects, returns it instead, or hasn't answered.</p>
+<div class="ph">
+
+<div class="bar">My loans</div>
+<div class="seg" role="tablist"><a class="on" href="#" role="tab" aria-selected="true">Current</a><a href="#" role="tab">History</a></div>
+<div class="bd" style="gap:10px;padding-top:8px">
+<div class="sec">Requests</div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Aputure 120d</strong><span class="badge wait">Waiting for Jonas</span></div><span class="mut" style="font-size:12px">Pass-on request · sent today 14:34</span><button class="btn s" type="button">Cancel</button></div>
+<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Aputure 120d</strong><span class="badge off">Rejected</span></div><span style="font-size:13px">Jonas: "I need it until Friday."</span><span class="mut" style="font-size:12px">Also emailed.</span></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Aputure 120d</strong><span class="badge wait">Waiting for approval</span></div><span style="font-size:13px">Jonas returned it instead, so your request now goes to the admins.</span><span class="mut" style="font-size:12px">Also emailed.</span></div>
+</div>
+<nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2040,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

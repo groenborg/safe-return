@@ -65,7 +65,7 @@ tr.sel td{background:#f1f1f1}
 <div class="sl">TO DO</div>
 <a href="D-Requests.dc.html">Requests<span class="n">3</span></a><a href="D-Returns.dc.html">Returns<span class="n">2</span></a>
 <div class="sl">MANAGE</div>
-<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-NewLoan.dc.html">New loan</a><a href="D-Users.dc.html">Users</a><a class="on" href="D-Settings.dc.html">Settings</a>
+<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-Users.dc.html">Users</a><a class="on" href="D-Settings.dc.html">Settings</a>
 <div class="sl">BORROW</div>
 <a href="D-Borrow.dc.html">Browse</a><a href="D-Borrow.dc.html">My loans</a>
 <div style="margin-top:auto;border-top:1px solid #e5e5e5;padding-top:12px"><div style="font-size:14px;font-weight:600;padding:0 12px">Mette Lund</div><div class="mut" style="font-size:12px;padding:0 12px">Owner</div><a href="#">Sign out</a></div>
@@ -77,13 +77,14 @@ tr.sel td{background:#f1f1f1}
 <h2 style="margin:0;font-size:18px">General</h2>
 <div style="display:flex;gap:16px;flex-wrap:wrap">
 <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:6px"><label for="an" style="font-size:13px;font-weight:600">Account name</label><input id="an" class="in" value="Studio Nord"></div>
-<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:6px"><label for="tz" style="font-size:13px;font-weight:600">Time zone</label><select id="tz" class="in" aria-describedby="tzh"><option>Europe/Copenhagen</option></select><span id="tzh" class="mut" style="font-size:12px">Used for due dates, reminders and the midnight pick-up cut-off.</span></div>
+<div style="flex:1 1 260px;display:flex;flex-direction:column;gap:6px"><label for="tz" style="font-size:13px;font-weight:600">Time zone</label><select id="tz" class="in" aria-describedby="tzh"><option>Europe/Copenhagen</option></select><span id="tzh" class="mut" style="font-size:12px">Used for due dates and reminders.</span></div>
 </div>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" style="margin-top:3px"><span><strong>Reservations block borrowing</strong><br><span class="mut" style="font-size:13px">Off: others can still borrow a reserved item, flagged. On: nobody else can borrow it once the reservation starts, due dates stop before others' reservations, and reservations can't overlap a loan.</span></span></label>
 <div><button class="btn p" type="button">Save</button></div>
 </section>
 <section style="background:#fff;border:1.5px solid #ddd;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">Admins</h2></div>
-<p class="mut" style="margin:0;font-size:13px">Admins manage equipment and users. Promote and demote members here; this is the only place roles change.</p>
+<p class="mut" style="margin:0;font-size:13px">Admins manage equipment and users. Promote and demote members here; this is the only place roles change. Changes take effect within an hour.</p>
 <div style="overflow-x:auto;border:1.5px solid #ddd;border-radius:8px">
 <table>
 <thead><tr><th>Name</th><th>Role</th><th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead>
@@ -98,7 +99,7 @@ tr.sel td{background:#f1f1f1}
 <section style="background:#fff;border:2px solid #222;border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:18px">
 <div style="display:flex;gap:8px;align-items:center"><h2 style="margin:0;font-size:18px">Owner only</h2><span class="mut" style="font-size:13px">Hidden for admins</span></div>
 <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #eee;padding-bottom:18px">
-<div><div style="display:flex;gap:8px;align-items:center"><strong>Transfer ownership</strong><span class="tag">C06</span></div><p class="mut" style="margin:4px 0 0;font-size:13px">Hand the account to an existing admin. You become an admin.</p></div>
+<div><div style="display:flex;gap:8px;align-items:center"><strong>Transfer ownership</strong><span class="tag">C06</span></div><p class="mut" style="margin:4px 0 0;font-size:13px">Hand the account to an existing admin. You become an admin; both changes take effect within an hour.</p></div>
 <a class="btn" href="D-Dialogs.dc.html">Transfer…</a>
 </div>
 <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">

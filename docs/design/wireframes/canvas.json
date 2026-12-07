@@ -31,19 +31,26 @@
    "h": 920,
    "title": "Mobile · Borrow now"
   },
-  "M-Reserve.dc.html": {
+  "M-PassOn.dc.html": {
    "x": 5440,
    "y": 1500,
    "w": 2040,
    "h": 920,
-   "title": "Mobile · Reserve & collect"
+   "title": "Mobile · Pass on"
   },
-  "M-Return.dc.html": {
+  "M-Reserve.dc.html": {
    "x": 7560,
    "y": 1500,
    "w": 2440,
    "h": 920,
-   "title": "Mobile · My loans, pick-up & return"
+   "title": "Mobile · Reserve & collect"
+  },
+  "M-Return.dc.html": {
+   "x": 10080,
+   "y": 1500,
+   "w": 2440,
+   "h": 920,
+   "title": "Mobile · My loans & return"
   },
   "D-Requests.dc.html": {
    "x": 0,
@@ -93,16 +100,8 @@
    "title": "Desktop · Print stickers",
    "expand": "fill"
   },
-  "D-NewLoan.dc.html": {
-   "x": 3040,
-   "y": 4320,
-   "w": 1440,
-   "h": 1000,
-   "title": "Desktop · New loan for a user",
-   "expand": "fill"
-  },
   "D-Calendar.dc.html": {
-   "x": 4560,
+   "x": 3040,
    "y": 4320,
    "w": 1440,
    "h": 1000,
@@ -138,7 +137,7 @@
    "y": 5440,
    "w": 1440,
    "h": 1100,
-   "title": "Desktop · Browse & loan request",
+   "title": "Desktop · Browse & borrow",
    "expand": "fill"
   },
   "D-Dialogs.dc.html": {
@@ -153,6 +152,7 @@
   "Main.dc.html",
   "M-Auth.dc.html",
   "M-Borrow.dc.html",
+  "M-PassOn.dc.html",
   "M-Reserve.dc.html",
   "M-Return.dc.html",
   "D-Requests.dc.html",
@@ -161,7 +161,6 @@
   "D-Item.dc.html",
   "D-ItemForm.dc.html",
   "D-Stickers.dc.html",
-  "D-NewLoan.dc.html",
   "D-Calendar.dc.html",
   "D-Users.dc.html",
   "D-User.dc.html",
@@ -175,7 +174,7 @@
    "y": 1200,
    "text": "Mobile — borrower flows (360 px)",
    "kind": "title1",
-   "maxW": 10000
+   "maxW": 12520
   },
   "t2": {
    "x": 0,
@@ -192,21 +191,13 @@
    "size": "m",
    "text": "Parked\n\nE-33 vs unconfirmed accounts: an admin in another account invites an email that only has an unconfirmed account (no user yet). Allowed? What happens to the unconfirmed account?"
   },
-  "q1": {
-   "x": 1700,
-   "y": 0,
-   "w": 560,
-   "fill": "orange",
-   "size": "m",
-   "text": "Open questions (see chat)\n\n1 Landing page per role?\n2 Profile / sign out: where?\n3 Category: free text or managed list?\n4 Unarchive or 'Show archived'?\n5 Deactivated users: same list or filter?\n6 Which user fields can admin edit (email?)\n7 Audit trail: own section or merged into loan history?\n8 Unknown email at sign-in: neutral message?\n9 My own loan on item page: show Return there?\n10 Invite several emails at once?"
-  },
   "q2": {
    "x": 3000,
    "y": 0,
    "w": 560,
    "fill": "blue",
    "size": "m",
-   "text": "Open in PRODUCT.md\n\n1 One item of a reservation still on loan at its start: collect the others? (C13, C16)\n2 Collecting request cancelled: does the expiry window restart? (C13, C15)\n3 What do deactivated / deleted-account users see at sign-in? (C02)\n4 Unarchive, or view archived items? (C10)\n5 How to ask the operator for a restore? (C07)\n6 Reservation overlaps in the database (C12)"
+   "text": "Open in PRODUCT.md\n\nNone open as of 7 Dec 2026."
   }
  },
  "designSystems": []

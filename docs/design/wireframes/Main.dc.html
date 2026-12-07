@@ -47,7 +47,7 @@ a{color:#1f1f1f}a:hover{color:#000}
 <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
 <div>
 <h1 style="margin:0;font-size:40px;font-weight:700">Safe Return v1 — sitemap &amp; user flows</h1>
-<p style="margin:8px 0 0;font-size:16px;color:#5c5c5c">Follows PRODUCT.md and its context cards (C01–C24). Every loan and every return passes through an admin. Tags name the card each flow comes from.</p>
+<p style="margin:8px 0 0;font-size:16px;color:#5c5c5c">Follows PRODUCT.md and its context cards (7 Dec 2026). Every loan starts with an approval: an admin's for items on the shelf, the keeper's for items passed on. Every return is approved by an admin.</p>
 </div>
 <div style="display:flex;gap:12px;align-items:center;font-size:13px">
 <span class="tag">Cxx</span><span>context card</span>
@@ -61,36 +61,35 @@ a{color:#1f1f1f}a:hover{color:#000}
 <div class="sc "><b>Accept invitation</b><span class="st">Link → name + phone → signed in → Browse</span><span><span class="tag">C03</span></span></div>
 <div class="sc "><b>Accept sign-up invitation</b><span class="st">CLI creates unconfirmed account → link → organisation, name, phone → account confirmed, you're owner → empty Equipment</span><span><span class="tag">C01</span></span></div>
 <div class="sc "><b>Dead links</b><span class="st">Invitation → "Ask an admin" · Sign-in → back to sign-in for a new link · Sign-up → dead end, no actions</span><span><span class="tag">C01</span> <span class="tag">C02</span> <span class="tag">C03</span></span></div>
-<div class="sc n"><b>Deactivated / deleted account at sign-in</b><span class="st">What does the person see? PRODUCT.md open question 3</span><span><span class="new">OPEN</span></span></div>
+<div class="sc "><b>Deactivated / deleted account</b><span class="st">Same "Check your email" screen; the email explains why, with no link. Cut off mid-session → plain sign-in page</span><span><span class="tag">C02</span></span></div>
 </div>
 <div class="col">
 <div class="hd">Every user · borrow</div>
-<div class="sc k"><b>Borrow now</b><span class="st">Scan stickers or pick from list → overview (blocked items, later reservation highlighted) → due date (capped) → send loan request → pending → receipt or rejection</span><span><span class="tag">C11</span> <span class="tag">C15</span></span></div>
-<div class="sc "><b>Reserve</b><span class="st">Item page with availability calendar → pick start and end → reserved, no approval</span><span><span class="tag">C12</span></span></div>
-<div class="sc "><b>Collect a reservation</b><span class="st">From its start: Collect → loan request (due = end) → admin approves → receipt. Expires 2 h after start with no request; waits while one is pending or an item is not back</span><span><span class="tag">C13</span> <span class="tag">C23</span></span></div>
-<div class="sc "><b>Verify at pick-up</b><span class="st">Loan an admin created → Verify in My loans the same day, else cancelled at midnight</span><span><span class="tag">C18</span> <span class="tag">C19</span></span></div>
-<div class="sc "><b>My loans</b><span class="st">Current: pick up today, on loan (due, overdue), handed back, requests, reservations · History</span><span><span class="tag">C14</span> <span class="tag">C24</span></span></div>
-<div class="sc "><b>Hand back</b><span class="st">Return → put back at storage location → "Awaiting admin check" until an admin approves</span><span><span class="tag">C20</span></span></div>
+<div class="sc k"><b>Borrow now</b><span class="st">Scan or pick → overview (who has each item, reserved items flagged) → one due date → send: a loan request to the admins + a pass-on request per keeper</span><span><span class="tag">C11</span> <span class="tag">C15</span></span></div>
+<div class="sc k"><b>Pass on (as keeper)</b><span class="st">My loans › Requests for your items → approve (your loan ends as passed on) or reject with a reason</span><span><span class="tag">C25</span></span></div>
+<div class="sc "><b>Reserve</b><span class="st">Pick dates and who may collect: only me, listed emails, or anyone. No approval; never overlaps another reservation</span><span><span class="tag">C12</span> <span class="tag">R23</span></span></div>
+<div class="sc "><b>Collect a reservation</b><span class="st">Reserver, listed people, or anyone (with consent). Collect the free items; ask the keeper or wait for a missing one</span><span><span class="tag">C13</span> <span class="tag">C23</span></span></div>
+<div class="sc "><b>My loans</b><span class="st">Requests for your items · on loan (due, overdue) · awaiting admin check · your requests and reservations · History</span><span><span class="tag">C14</span> <span class="tag">C24</span></span></div>
+<div class="sc "><b>Return</b><span class="st">Select one or more loans → return with one note → each awaits admin check</span><span><span class="tag">C20</span> <span class="tag">R22</span></span></div>
 <div class="sc n"><b>Me: profile &amp; sign out</b><span class="st">Not in PRODUCT.md</span><span><span class="new">NEW</span></span></div>
 </div>
 <div class="col">
 <div class="hd">Admin (+ owner)</div>
-<div class="sc k"><b>Requests queue</b><span class="st">Approve or reject whole requests; re-check at approval; optional reason</span><span><span class="tag">C16</span></span></div>
-<div class="sc k"><b>Returns queue</b><span class="st">Approve handed-back returns; flags a waiting reservation</span><span><span class="tag">C21</span></span></div>
-<div class="sc "><b>Equipment list</b><span class="st">All 6 statuses incl. the Overdue filter, borrower, due, next reservation · Add item · QR stickers</span><span><span class="tag">C08</span> <span class="tag">C24</span></span></div>
-<div class="sc "><b>Item detail</b><span class="st">Fields incl. max loan period, availability calendar, current loan (Mark returned), reservations (Cancel), QR sticker, loan history, audit trail, Archive</span><span><span class="tag">C10</span> <span class="tag">C22</span> <span class="tag">R21</span></span></div>
+<div class="sc k"><b>Requests queue</b><span class="st">Loan requests only. Approve or reject whole requests; re-checked at approval; reserved items flagged</span><span><span class="tag">C16</span></span></div>
+<div class="sc k"><b>Returns queue</b><span class="st">Grouped by return: approve each or Approve all; leave a damaged one waiting</span><span><span class="tag">C21</span></span></div>
+<div class="sc "><b>Equipment list</b><span class="st">Statuses incl. the Overdue filter, borrower, due, next reservation · Show archived · Add item · QR stickers</span><span><span class="tag">C08</span> <span class="tag">C10</span> <span class="tag">C24</span></span></div>
+<div class="sc "><b>Item detail</b><span class="st">Max loan period, availability calendar, current loan and any pass-on request, reservations with audience, QR sticker, loan history incl. passed on, audit trail, Archive / Unarchive</span><span><span class="tag">C10</span> <span class="tag">C22</span> <span class="tag">R21</span></span></div>
 <div class="sc "><b>QR stickers</b><span class="st">Search, category → select items → print on A4 sheets or download PDF</span><span><span class="tag">C09</span></span></div>
-<div class="sc "><b>New loan for a user</b><span class="st">Items, borrower, due date → awaiting pick-up, items held; user verifies</span><span><span class="tag">C17</span></span></div>
-<div class="sc "><b>Calendar</b><span class="st">Timeline of items × days: loans, overdue, reservations, pick-ups, checks</span></div>
-<div class="sc "><b>Users · User detail</b><span class="st">Invitations · overdue on the user's row · current loans, requests &amp; reservations, history · Deactivate (blocked with a current loan; lists and cancels requests and reservations)</span><span><span class="tag">C03</span> <span class="tag">C04</span></span></div>
+<div class="sc "><b>Calendar</b><span class="st">Timeline of items × days: loans, overdue, reservations, checks</span></div>
+<div class="sc "><b>Users · User detail</b><span class="st">Invitations · overdue on the user's row · current loans (bulk Mark returned), requests &amp; reservations, history · Deactivate</span><span><span class="tag">C03</span> <span class="tag">C04</span> <span class="tag">C22</span></span></div>
 </div>
 <div class="col">
 <div class="hd">Account settings</div>
-<div class="sc "><b>General</b><span class="st">Account name, time zone (default Europe/Copenhagen; due dates, reminders, midnight cut-off)</span><span><span class="tag">C05</span></span></div>
-<div class="sc "><b>Admins</b><span class="st">Promote / demote, only here. Owner can't be demoted</span><span><span class="tag">C05</span></span></div>
+<div class="sc "><b>General</b><span class="st">Account name, time zone, Reservations block borrowing (off by default)</span><span><span class="tag">C05</span></span></div>
+<div class="sc "><b>Admins</b><span class="st">Promote / demote, only here. Owner can't be demoted. Takes effect within an hour</span><span><span class="tag">C05</span></span></div>
 <div class="sc "><b>Transfer ownership</b><span class="st">Owner only → pick admin → confirm → you become admin</span><span><span class="tag">C06</span></span></div>
-<div class="sc "><b>Delete account</b><span class="st">Owner only → type account name → everyone signed out; operator can restore within 30 days</span><span><span class="tag">C07</span></span></div>
-<div class="sc "><b>Emails</b><span class="st">New request → admins · approved → receipt · rejected → reason · loan created → Verify · handed back → admins · item not back at reservation start · due in 24 h, overdue, daily</span><span><span class="tag">C24</span></span></div>
+<div class="sc "><b>Delete account</b><span class="st">Owner only → type account name → access ends within an hour; only the owner can ask for a restore within 30 days</span><span><span class="tag">C07</span></span></div>
+<div class="sc "><b>Emails</b><span class="st">New loan request → admins · approved → receipt · rejected → reason · pass-on approved / rejected / became a loan request → requester · return → admins · item not back at reservation start · it's back · due in 24 h, overdue, daily</span><span><span class="tag">C24</span></span></div>
 </div>
 </div>
 </div>

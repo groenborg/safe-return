@@ -65,35 +65,37 @@ tr.sel td{background:#f1f1f1}
 <div class="sl">TO DO</div>
 <a class="on" href="D-Requests.dc.html">Requests<span class="n">3</span></a><a href="D-Returns.dc.html">Returns<span class="n">2</span></a>
 <div class="sl">MANAGE</div>
-<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-NewLoan.dc.html">New loan</a><a href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
+<a href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
 <div class="sl">BORROW</div>
 <a href="D-Borrow.dc.html">Browse</a><a href="D-Borrow.dc.html">My loans</a>
 <div style="margin-top:auto;border-top:1px solid #e5e5e5;padding-top:12px"><div style="font-size:14px;font-weight:600;padding:0 12px">Mette Lund</div><div class="mut" style="font-size:12px;padding:0 12px">Owner</div><a href="#">Sign out</a></div>
 </nav>
 <main style="">
 
-<div class="top"><div class="hd"><h1>Requests</h1><span class="tag">C16</span><span class="mut">3 waiting</span></div></div>
-<p class="mut">Loan requests waiting for you, oldest first. Every admin is emailed about each new request.</p>
+<div class="top"><div class="hd"><h1>Requests</h1><span class="tag">C16</span><span class="tag">R22</span><span class="tag">R23</span><span class="mut">3 waiting</span></div></div>
+<p class="mut">Loan requests for items on the shelf, oldest first. Every admin is emailed about each one. Pass-on requests go to the keeper, not here.</p>
 <div class="cols">
 <div class="c2">
 <div class="tw"><table>
 <thead><tr><th>Borrower</th><th>Items</th><th>Kind</th><th>Due</th><th>Sent</th></tr></thead>
 <tbody>
-<tr class="sel"><td><a href="D-User.dc.html">Anna Holm</a></td><td>Sony A7 III, Rode NTG3</td><td>Borrow now</td><td>Sat 12 Dec, 17:00</td><td>Today 14:30</td></tr>
+<tr class="sel"><td><a href="D-User.dc.html">Anna Holm</a></td><td>Sony A7 III, Rode NTG3 <span class="mut">⚑</span></td><td>Borrow now</td><td>Sat 12 Dec, 17:00</td><td>Today 14:30</td></tr>
 <tr><td><a href="D-User.dc.html">Ben Kofod</a></td><td>Sony A7 III</td><td>Borrow now</td><td>Fri 11 Dec, 12:00</td><td>Today 14:34</td></tr>
-<tr><td><a href="D-User.dc.html">Sara Iversen</a></td><td>Aputure 120d, DJI RS 3 gimbal</td><td>Collecting reservation</td><td>Wed 16 Dec, 17:00</td><td>Today 14:52</td></tr>
+<tr><td><a href="D-User.dc.html">Sara Iversen</a></td><td>Zoom H6 recorder</td><td>Was a pass-on request <span class="mut" style="font-size:12px">(keeper returned it)</span></td><td>Wed 16 Dec, 17:00</td><td>Today 14:40</td></tr>
+<tr><td><a href="D-User.dc.html">Jonas Berg</a></td><td>Epson projector</td><td>Collecting reservation <span class="mut" style="font-size:12px">(made by Mia Dahl)</span></td><td>Wed 16 Dec, 17:00</td><td>Today 10:05</td></tr>
 </tbody></table></div>
-<div class="note"><strong style="color:#1f1f1f">Empty:</strong> "No requests waiting." · Requests hold no items: approving one can make another impossible (row 2 after row 1 is approved).</div>
+<div class="note"><strong style="color:#1f1f1f">Empty:</strong> "No requests waiting." · Requests hold no items: approving one can make another impossible (row 2 after row 1 is approved). ⚑ = someone else has reserved an item; a flag, not a block.</div>
 </div>
 <aside class="c1">
 <section class="box k" aria-labelledby="rq">
 <div class="hd"><h2 id="rq">Anna Holm · Borrow now</h2></div>
-<span class="mut" style="font-size:13px">Sent today 14:30 from the equipment room</span>
+<span class="mut" style="font-size:13px">Sent today 14:30</span>
 <div><div class="kv"><span class="mut">Due</span><strong>Sat 12 Dec, 17:00</strong></div></div>
 <div class="sec">Checked now</div>
 <div style="display:flex;justify-content:space-between;font-size:14px"><span><a href="D-Item.dc.html" style="font-weight:600">Sony A7 III</a> <span class="mut">CAM-005</span></span><span>✓ Free until due</span></div>
 <div style="display:flex;justify-content:space-between;font-size:14px"><span><a href="D-Item.dc.html" style="font-weight:600">Rode NTG3</a> <span class="mut">AUD-002</span></span><span>✓ Free until due</span></div>
-<p class="mut" style="font-size:13px">Approve or reject the whole request. Approving creates one loan per item and sends Anna her receipt.</p>
+<div class="hl" style="padding:8px 10px">⚑ Rode NTG3 is reserved by Ben Kofod from Mon 14 Dec, 09:00, before Anna's due date. Your call.</div>
+<p class="mut" style="font-size:13px">All or nothing: approving creates one loan per item and sends Anna her receipt. If only some items can be lent, reject; she sends a new request.</p>
 <div style="display:flex;gap:8px;justify-content:flex-end"><a class="btn" href="D-Dialogs.dc.html">Reject…</a><button class="btn p" type="button">Approve request</button></div>
 </section>
 <section class="box">

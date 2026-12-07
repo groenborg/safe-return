@@ -64,8 +64,8 @@ a{color:#1f1f1f}a:hover{color:#000}
 </helmet>
 <div style="width:2440px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>1 · Scan stickers</h2></div>
-<p class="mut">In the equipment room: gather the items, scan each QR sticker. Items without one: Pick from list.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>1 · Scan stickers</h2><span class="tag">C11</span></div>
+<p class="mut">In the equipment room: scan each QR sticker. Anywhere else, or items without one: Pick from list.</p>
 <div class="ph">
 
 <div class="bar"><a href="#" aria-label="Back">←</a>Borrow now</div>
@@ -75,80 +75,83 @@ a{color:#1f1f1f}a:hover{color:#000}
 <span style="font-size:14px">Point the camera at a QR sticker</span>
 </div>
 <div role="status" style="background:#222;color:#fff;border-radius:8px;padding:10px 12px;font-size:14px">Added Rode NTG3</div>
-<div class="sec">In this request (2)</div>
+<div class="sec">In this request (3)</div>
 <div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><strong>Sony A7 III</strong><div class="mut" style="font-size:13px">CAM-005</div></div><button class="btn s g" type="button" aria-label="Remove Sony A7 III">Remove</button></div>
 <div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><strong>Rode NTG3</strong><div class="mut" style="font-size:13px">AUD-002</div></div><button class="btn s g" type="button" aria-label="Remove Rode NTG3">Remove</button></div>
-<div style="margin-top:auto;display:flex;gap:8px"><a class="btn" href="#" style="flex:1">Pick from list</a><a class="btn p" href="#" style="flex:1">Review (2)</a></div>
+<div style="margin-top:auto;display:flex;gap:8px"><a class="btn" href="#" style="flex:1">Pick from list</a><a class="btn p" href="#" style="flex:1">Review (3)</a></div>
 </div>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>2 · Overview</h2><span class="tag">C11</span><span class="tag">R1</span></div>
-<p class="mut">Unavailable items are blocked and say why; a later reservation is highlighted.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>2 · Overview</h2><span class="tag">C11</span><span class="tag">R23</span></div>
+<p class="mut">Each item's status and who has it. Items on loan go to their keeper; someone else's reservation is only flagged.</p>
 <div class="ph">
 
-<div class="bar"><a href="#" aria-label="Back">←</a>Loan request</div>
-<div class="bd" style="gap:10px">
+<div class="bar"><a href="#" aria-label="Back">←</a>Borrow now</div>
+<div class="bd" style="gap:9px">
 <div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Sony A7 III</strong><div class="mut" style="font-size:13px">CAM-005 · max 7 days</div></div><span class="badge">Available</span></div></div>
 <div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Rode NTG3</strong><div class="mut" style="font-size:13px">AUD-002 · max 14 days</div></div><span class="badge">Available</span></div>
-<div class="hl" style="padding:8px 10px"><strong>Reserved from Mon 14 Dec, 09:00.</strong> Your due date must be before then.</div></div>
-<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Aputure 120d</strong><div style="font-size:13px">LGT-007 · can't be added</div></div><span class="badge off">On loan</span></div></div>
-<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Zoom H6 recorder</strong><div style="font-size:13px">AUD-011 · reserved by someone else now</div></div><span class="badge res">Reserved</span></div></div>
-<div class="note" style="padding:8px 10px">Your own started reservation: "You reserved this. <a href="#">Collect it instead</a>" (C13).</div>
-<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn" href="#">Add more items</a><a class="btn p" href="#">Choose due date</a></div>
+<div class="hl" style="padding:8px 10px"><span aria-hidden="true">⚑</span> <strong>Reserved by someone else from Mon 14 Dec, 09:00.</strong> You can still borrow it.</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Aputure 120d</strong><div class="mut" style="font-size:13px">LGT-007 · Jonas Berg has it</div></div><span class="badge off">On loan</span></div>
+<span style="font-size:13px">Goes to Jonas as a <strong>pass-on request</strong>.</span></div>
+<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><div><strong>Zoom H6 recorder</strong><div style="font-size:13px">AUD-011 · with the admins, can't be added</div></div><span class="badge wait">Awaiting check</span></div></div>
+<div class="note" style="padding:8px 10px">A reservation you may collect (yours, for your email, or open): "Reserved for you. <a href="#">Collect it instead</a>" (C13).</div>
+<a class="btn p" href="#" style="margin-top:auto">Choose due date</a>
 </div>
 </div>
 </div>
 
 <div class="cap">
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>3 · Due date</h2><span class="tag">C11</span><span class="tag">R5</span></div>
-<p class="mut">The latest due date is the earliest of the items' max loan periods and their next reservation.</p>
+<p class="mut">One due date for all items, capped by the shortest max loan period. Others' reservations cap it only when blocking.</p>
 <div class="ph">
 
 <div class="bar"><a href="#" aria-label="Back">←</a>Due date</div>
 <div class="bd">
-<div class="hl"><strong>Latest: Mon 14 Dec, 08:59</strong><br>Rode NTG3 is reserved from Mon 14 Dec, 09:00. (Sony A7 III's 7-day max would allow Wed 16 Dec.)</div>
+<div class="hl"><strong>Latest: Wed 16 Dec, 14:30</strong><br>Sony A7 III can be borrowed for up to 7 days.</div>
 <div class="cal" aria-label="December 2026">
 <span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>
 <span class="x">7</span><span class="x">8</span><span class="t">9</span><span>10</span><span>11</span><span class="s">12</span><span>13</span>
-<span>14</span><span class="x">15</span><span class="x">16</span><span class="x">17</span><span class="x">18</span><span class="x">19</span><span class="x">20</span>
+<span>14</span><span>15</span><span>16</span><span class="x">17</span><span class="x">18</span><span class="x">19</span><span class="x">20</span>
 </div>
 <div style="display:flex;gap:10px"><div class="fld" style="flex:1"><label class="lb" for="dd">Date</label><input id="dd" class="in" value="Sat 12 Dec"></div><div class="fld" style="width:110px"><label class="lb" for="dt">Time</label><input id="dt" class="in" value="17:00"></div></div>
 <p class="mut" style="font-size:13px">Times are in Europe/Copenhagen, the account's time zone.</p>
-<a class="btn p" href="#" style="margin-top:auto">Send loan request</a>
+<div class="note" style="padding:8px 10px">Blocking variant (account setting): latest becomes Mon 14 Dec, 08:59, because Rode NTG3 is reserved from 09:00.</div>
+<a class="btn p" href="#" style="margin-top:auto">Send</a>
 </div>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>4 · Request sent</h2><span class="tag">C11</span><span class="tag">C15</span></div>
-<p class="mut">Nothing is held until an admin approves. The borrower can cancel while it waits.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>4 · Sent</h2><span class="tag">C11</span><span class="tag">C15</span></div>
+<p class="mut">Sending splits the items: free ones to the admins, items on loan to each keeper. Each is decided on its own.</p>
 <div class="ph">
 
-<div class="bar">Request sent</div>
-<div class="bd" style="gap:14px">
+<div class="bar">Sent</div>
+<div class="bd" style="gap:12px">
 <div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
-<h1 style="margin:0;font-size:23px">Waiting for an admin</h1>
-<p class="mut">An admin approves or rejects the whole request. You'll get an email, and it shows in My loans.</p>
-<div class="card"><div class="kv" style="padding-top:0"><span class="mut">Items</span><span>Sony A7 III, Rode NTG3</span></div><div class="kv"><span class="mut">Due</span><span>Sat 12 Dec, 17:00</span></div><div class="kv" style="border:0;padding-bottom:0"><span class="mut">Status</span><span class="badge wait">Waiting for approval</span></div></div>
-<div class="note">Items aren't held while you wait. If someone else's request is approved first, yours is rejected.</div>
-<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Go to My loans</a><button class="btn g" type="button">Cancel request</button></div>
+<h1 style="margin:0;font-size:23px">2 requests sent</h1>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="sec">Loan request · to the admins</span></div><span style="font-size:14px">Sony A7 III, Rode NTG3</span><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge wait">Waiting for approval</span><button class="btn s g" type="button">Cancel</button></div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><span class="sec">Pass-on request · to Jonas Berg</span></div><span style="font-size:14px">Aputure 120d</span><div style="display:flex;justify-content:space-between;align-items:center"><span class="badge wait">Waiting for approval</span><button class="btn s g" type="button">Cancel</button></div></div>
+<div><div class="kv"><span class="mut">Due</span><span>Sat 12 Dec, 17:00</span></div></div>
+<div class="note">Nothing is held while you wait. Admins are emailed; Jonas sees his in My loans.</div>
+<a class="btn p" href="#" style="margin-top:auto">Go to My loans</a>
 </div>
 <nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>5 · Receipt</h2><span class="tag">C16</span><span class="tag">R2</span></div>
-<p class="mut">Shown when the request is approved, and emailed.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>5 · Receipt</h2><span class="tag">C16</span><span class="tag">R22</span></div>
+<p class="mut">When a loan request is approved: one loan per item. Also emailed.</p>
 <div class="ph">
 
 <div class="bar">Receipt</div>
 <div class="bd" style="gap:12px">
 <div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></div>
 <h1 style="margin:0;font-size:23px">You're borrowing 2 items</h1>
-<div><div class="kv"><span class="mut">Due</span><strong>Sat 12 Dec, 17:00</strong></div><div class="kv"><span class="mut">Approved by</span><span>Jonas Berg</span></div><div class="kv"><span class="mut">Approved</span><span>Wed 9 Dec, 14:41</span></div></div>
+<div><div class="kv"><span class="mut">Due</span><strong>Sat 12 Dec, 17:00</strong></div><div class="kv"><span class="mut">Approved by</span><span>Mette Lund</span></div><div class="kv"><span class="mut">Approved</span><span>Wed 9 Dec, 14:41</span></div></div>
 <div class="sec">Return each item to</div>
 <div class="card" style="border:2px solid #222"><strong>Sony A7 III <span class="mut" style="font-size:13px;font-weight:400">CAM-005</span></strong><span style="font-size:16px;font-weight:700">Cabinet B, shelf 2</span></div>
 <div class="card" style="border:2px solid #222"><strong>Rode NTG3 <span class="mut" style="font-size:13px;font-weight:400">AUD-002</span></strong><span style="font-size:16px;font-weight:700">Cabinet A, shelf 1</span></div>
@@ -168,9 +171,9 @@ a{color:#1f1f1f}a:hover{color:#000}
 <div class="bd" style="gap:14px">
 <div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></div>
 <h1 style="margin:0;font-size:23px">Request rejected</h1>
-<div class="card" style="border:2px solid #222"><span class="sec">Reason from Jonas Berg</span><span style="font-size:15px">The NTG3 is needed for a shoot on Friday. Take the NTG2 instead.</span></div>
+<div class="card" style="border:2px solid #222"><span class="sec">Reason from Mette Lund</span><span style="font-size:15px">The NTG3 is needed for a shoot on Friday. Take the NTG2 instead.</span></div>
 <div><div class="kv"><span class="mut">Items</span><span>Sony A7 III, Rode NTG3</span></div><div class="kv"><span class="mut">Sent</span><span>Wed 9 Dec, 14:30</span></div></div>
-<p class="mut" style="font-size:13px">No loans were created. You can send a new request.</p>
+<p class="mut" style="font-size:13px">No loans were created. There's no partial approval: send a new request with the items you still need.</p>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Start a new request</a><a class="btn g" href="#">Back to My loans</a></div>
 </div>
 <nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>

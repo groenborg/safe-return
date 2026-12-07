@@ -62,10 +62,10 @@ a{color:#1f1f1f}a:hover{color:#000}
 .sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px 16px 22px;display:flex;flex-direction:column;gap:12px}
 </style>
 </helmet>
-<div style="width:2040px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
+<div style="width:2440px;height:920px;box-sizing:border-box;padding:40px;display:flex;gap:40px;background:#fafafa">
 <div class="cap">
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>1 · Item page</h2><span class="tag">C12</span></div>
-<p class="mut">From Browse or a scanned sticker. The calendar shows when it's free.</p>
+<p class="mut">From Browse or a scanned sticker. The calendar shows loans and reservations.</p>
 <div class="ph">
 
 <div class="bar"><a href="#" aria-label="Back">←</a>Item</div>
@@ -79,7 +79,7 @@ a{color:#1f1f1f}a:hover{color:#000}
 <span class="x">7</span><span class="x">8</span><span class="t">9</span><span>10</span><span>11</span><span>12</span><span>13</span>
 <span class="r">14</span><span class="r">15</span><span class="r">16</span><span class="r">17</span><span class="r">18</span><span>19</span><span>20</span>
 </div>
-<p class="mut" style="font-size:12px">Hatched = reserved (14–18 Dec)</p>
+<p class="mut" style="font-size:12px">Hatched = reserved (14–18 Dec). You can still borrow it now, flagged.</p>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Borrow now</a><a class="btn" href="#">Reserve for later</a></div>
 </div>
 <nav class="tabs" aria-label="Main"><a class="on" href="#"><span class="ico"></span>Browse</a><a href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
@@ -87,38 +87,38 @@ a{color:#1f1f1f}a:hover{color:#000}
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>2 · Pick dates</h2><span class="tag">C12</span></div>
-<p class="mut">Start in the future; length up to the shortest max loan period; no overlaps.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>2 · Dates and audience</h2><span class="tag">C12</span><span class="tag">R23</span></div>
+<p class="mut">No overlap with other reservations. Pick who may collect it.</p>
 <div class="ph">
 
 <div class="bar"><a href="#" aria-label="Back">←</a>Reserve</div>
-<div class="bd" style="gap:10px">
-<div class="card" style="flex-direction:row;align-items:center"><div style="flex:1"><strong>Sony A7 III</strong><div class="mut" style="font-size:13px">CAM-004 · max 14 days</div></div><a class="btn s g" href="#">+ Add item</a></div>
-<div class="cal">
-<span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span><span class="h">S</span>
-<span class="r">14</span><span class="r">15</span><span class="r">16</span><span class="r">17</span><span class="r">18</span><span class="s">19</span><span class="l">20</span>
-<span class="l">21</span><span class="l">22</span><span class="s">23</span><span>24</span><span>25</span><span>26</span><span>27</span>
-</div>
+<div class="bd" style="gap:9px">
+<div class="card" style="flex-direction:row;align-items:center;padding:8px 12px"><div style="flex:1"><strong>Sony A7 III</strong><div class="mut" style="font-size:12px">CAM-004 · max 14 days</div></div><a class="btn s g" href="#">+ Add item</a></div>
 <div style="display:flex;gap:8px"><div class="fld" style="flex:1"><label class="lb" for="rs">Start</label><input id="rs" class="in" value="Sat 19 Dec, 09:00"></div></div>
 <div style="display:flex;gap:8px"><div class="fld" style="flex:1"><label class="lb" for="re">End</label><input id="re" class="in" value="Wed 23 Dec, 17:00"></div></div>
-<p class="mut" style="font-size:13px">4 days 8 hours · up to 14 days allowed</p>
-<div class="note" style="padding:8px 10px">Refused variants: "Sony A7 III is already reserved 14–18 Dec." · "Too long: up to 14 days, until Sat 2 Jan 09:00."</div>
+<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend class="lb">Who may collect it</legend>
+<label style="display:flex;gap:8px;font-size:14px"><input type="radio" name="aud"> Only me</label>
+<label style="display:flex;gap:8px;font-size:14px"><input type="radio" name="aud" checked> Me and people I list</label>
+<div style="display:flex;gap:6px;flex-wrap:wrap;padding-left:24px"><span class="chip">jonas@studio.dk ×</span><span class="chip">ane@studio.dk ×</span></div>
+<label style="display:flex;gap:8px;font-size:14px"><input type="radio" name="aud"> Anyone in Studio Nord</label></fieldset>
+<div class="note" style="padding:7px 10px">Refused: "Already reserved 14–18 Dec" · "Too long: up to 14 days". Allowed, flagged: "Jonas has it until 12 Dec".</div>
 <a class="btn p" href="#" style="margin-top:auto">Reserve</a>
 </div>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>3 · Reserved</h2><span class="tag">C12</span><span class="tag">C14</span><span class="tag">C23</span></div>
-<p class="mut">No approval. To pick up, send a collecting request within 2 hours of the start.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>3 · Reserved</h2><span class="tag">C12</span><span class="tag">C23</span></div>
+<p class="mut">No approval. The app doesn't tell the people listed; the reserver does.</p>
 <div class="ph">
 
 <div class="bar">Reserved</div>
-<div class="bd" style="gap:12px">
+<div class="bd" style="gap:11px">
 <div style="width:60px;height:60px;border:2px solid #222;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.2" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg></div>
-<h1 style="margin:0;font-size:23px">Sony A7 III is reserved</h1>
-<div><div class="kv"><span class="mut">From</span><strong>Sat 19 Dec, 09:00</strong></div><div class="kv"><span class="mut">To (due date)</span><strong>Wed 23 Dec, 17:00</strong></div></div>
-<div class="hl"><strong>Collect it Sat 19 Dec between 09:00 and 11:00.</strong> In the equipment room, open the reservation and tap Collect. If you don't, it expires and the item is freed.</div>
+<h1 style="margin:0;font-size:22px">Sony A7 III is reserved</h1>
+<div><div class="kv"><span class="mut">From</span><strong>Sat 19 Dec, 09:00</strong></div><div class="kv"><span class="mut">To (due date)</span><strong>Wed 23 Dec, 17:00</strong></div><div class="kv"><span class="mut">Who may collect</span><span style="text-align:right">You, jonas@studio.dk, ane@studio.dk</span></div></div>
+<div class="hl"><strong>Collect between 09:00 and 11:00 on Sat 19 Dec,</strong> or it expires. Let Jonas and Ane know yourself: the app doesn't tell them.</div>
+<p class="mut" style="font-size:12px">Others can still borrow it before then; it's only flagged to them.</p>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px"><a class="btn p" href="#">Go to My loans</a><button class="btn g" type="button">Cancel reservation</button></div>
 </div>
 <nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
@@ -127,49 +127,60 @@ a{color:#1f1f1f}a:hover{color:#000}
 
 <div class="cap">
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>4 · Collect</h2><span class="tag">C13</span><span class="tag">C15</span></div>
-<p class="mut">Collect sends a loan request with the reservation's end as the due date; an admin approves it.</p>
+<p class="mut">The reserver, someone listed, or anyone for an open one. Whoever collects becomes the borrower.</p>
+<div class="ph">
+
+<div class="bar"><a href="#" aria-label="Back">←</a>Item</div>
+<div class="bd" style="gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><h1 style="margin:0;font-size:21px">Epson projector</h1><span class="badge res">Reserved</span></div>
+<div class="card" style="border:2px solid #222"><strong>Reserved for you by Mia Dahl</strong><span class="mut" style="font-size:13px">Mon 14 Dec 09:00 → Wed 16 Dec 17:00 · collect by 11:00</span><button class="btn p" type="button">Collect</button></div>
+<div class="card"><strong>Open reservation variant</strong><span class="mut" style="font-size:13px">Anyone may collect it.</span><label style="display:flex;gap:8px;font-size:14px;align-items:flex-start"><input type="checkbox"> This reservation was made for me</label><button class="btn" type="button" disabled>Collect</button></div>
+<div class="sec">After tapping Collect</div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Collecting reservation</strong><span class="badge wait">Waiting for approval</span></div><span class="mut" style="font-size:12px">It won't expire while this waits. Rejected: a new 2-hour window. Cancelled: no new window.</span><button class="btn s" type="button">Cancel request</button></div>
+<p class="mut" style="font-size:12px">Not allowed to collect it? You can still borrow it now, flagged.</p>
+</div>
+</div>
+</div>
+
+<div class="cap">
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>5 · One item not back</h2><span class="tag">C13</span><span class="tag">C23</span></div>
+<p class="mut">Collect what's there. For the missing item, ask its keeper or wait for it.</p>
 <div class="ph">
 
 <div class="bar">My loans</div>
 <div class="seg" role="tablist"><a class="on" href="#" role="tab" aria-selected="true">Current</a><a href="#" role="tab">History</a></div>
-<div class="bd" style="gap:10px">
-<div class="sec">Reservations</div>
-<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Sony A7 III</strong><span class="badge res">Started</span></div>
-<span class="mut" style="font-size:13px">Sat 19 Dec 09:00 → Wed 23 Dec 17:00</span>
-<span style="font-size:14px;font-weight:700">Collect by 11:00 · 1 h 32 min left</span>
-<button class="btn p" type="button">Collect</button></div>
-<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>DJI RS 3 gimbal</strong><span class="badge off">Upcoming</span></div><span class="mut" style="font-size:13px">Mon 4 Jan 08:00 → Fri 8 Jan 16:00</span><div style="display:flex;gap:8px"><button class="btn s" type="button">Collect early</button><button class="btn s g" type="button">Cancel</button></div></div>
-<p class="mut" style="font-size:12px">Collect early: only if the items are free until the start and it fits the max loan period counted from now.</p>
-<div class="sec">After tapping Collect</div>
-<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Collecting Sony A7 III</strong><span class="badge wait">Waiting for approval</span></div><span class="mut" style="font-size:13px">The reservation won't expire while this waits. If it's rejected, the reservation stays and a new 2-hour window starts.</span><button class="btn s" type="button">Cancel request</button></div>
-<div class="note"><span class="new">OPEN</span> Cancelling a collecting request: does the 2-hour window restart? (PRODUCT.md open question 2)</div>
+<div class="bd" style="gap:9px">
+<div class="sec">Reservation · started 10:00</div>
+<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Sony A7 III, Manfrotto tripod</strong><span class="badge">Here</span></div><span class="mut" style="font-size:12px">Collect by 12:00</span><button class="btn p s" type="button">Collect 2 items</button></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Rode NTG3</strong><span class="badge od">! Not back</span></div>
+<span style="font-size:13px">Jonas Berg still has it. You and the admins have been emailed.</span>
+<div style="display:flex;gap:8px"><button class="btn s" type="button">Ask Jonas to pass it on</button><button class="btn s g" type="button">Wait for it</button></div></div>
+<div class="card" style="border-style:dotted;border-width:2px"><strong>Waiting: Rode NTG3</strong><span style="font-size:13px">It's back. Collect by 15:00.</span><span class="mut" style="font-size:12px">Emailed when its return was approved at 13:00. Not back by the reservation's end, or not collected in time: only this item drops out.</span></div>
 </div>
 <nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
 </div>
 </div>
 
 <div class="cap">
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>5 · Item not back yet</h2><span class="tag">C13</span><span class="tag">C23</span></div>
-<p class="mut">The item is still on loan at the start: the window waits for its return to be approved.</p>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><h2>6 · Reserver's view</h2><span class="tag">C13</span><span class="tag">C23</span></div>
+<p class="mut">Mia's reservation after someone else collected it, and an expired one. No emails.</p>
 <div class="ph">
 
 <div class="bar">My loans</div>
 <div class="seg" role="tablist"><a class="on" href="#" role="tab" aria-selected="true">Current</a><a href="#" role="tab">History</a></div>
 <div class="bd" style="gap:10px">
 <div class="sec">Reservations</div>
-<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Sony A7 III</strong><span class="badge res">Started</span></div>
-<div role="alert" style="font-size:14px"><strong>Not back yet.</strong> Someone still has it. We've emailed you and the admins.</div>
-<span class="mut" style="font-size:13px">Your 2 hours to collect start when its return is approved.</span>
-<button class="btn" type="button" disabled>Collect</button></div>
-<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Manfrotto tripod</strong><span class="badge off">Expired</span></div><span style="font-size:13px">No collecting request by 11:00 on Fri 4 Dec. The item was freed.</span></div>
-<div class="note"><span class="new">OPEN</span> If only one item of a reservation is not back, can the others be collected? (PRODUCT.md open question 1)</div>
+<div class="card" style="border:2px solid #222"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Epson projector</strong><span class="badge">Collected</span></div><span style="font-size:13px">Collected by Jonas Berg, Mon 14 Dec 10:12</span><span class="mut" style="font-size:12px">The loan is Jonas's; you don't see its details.</span></div>
+<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>DJI RS 3 gimbal</strong><span class="badge res">Reserved</span></div><span class="mut" style="font-size:13px">Mon 4 Jan 08:00 → Fri 8 Jan 16:00 · only you</span><div style="display:flex;gap:8px"><button class="btn s" type="button">Collect early</button><button class="btn s g" type="button">Cancel</button></div></div>
+<div class="card" style="border-style:dashed;color:#4a4a4a"><div style="display:flex;justify-content:space-between;gap:8px"><strong>Manfrotto tripod</strong><span class="badge off">Expired</span></div><span style="font-size:13px">Not collected by 11:00 on Fri 4 Dec. The item was freed.</span></div>
+<p class="mut" style="font-size:12px">Collect early: only if the items are free until the start and it fits the max loan period from now.</p>
 </div>
 <nav class="tabs" aria-label="Main"><a href="#"><span class="ico"></span>Browse</a><a class="on" href="#"><span class="ico"></span>My loans</a><a href="#"><span class="ico"></span>Me</a></nav>
 </div>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2040,"height":920}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2440,"height":920}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

@@ -65,7 +65,7 @@ tr.sel td{background:#f1f1f1}
 <div class="sl">TO DO</div>
 <a href="D-Requests.dc.html">Requests<span class="n">3</span></a><a href="D-Returns.dc.html">Returns<span class="n">2</span></a>
 <div class="sl">MANAGE</div>
-<a class="on" href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-NewLoan.dc.html">New loan</a><a href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
+<a class="on" href="D-Equipment.dc.html">Equipment</a><a href="D-Calendar.dc.html">Calendar</a><a href="D-Users.dc.html">Users</a><a href="D-Settings.dc.html">Settings</a>
 <div class="sl">BORROW</div>
 <a href="D-Borrow.dc.html">Browse</a><a href="D-Borrow.dc.html">My loans</a>
 <div style="margin-top:auto;border-top:1px solid #e5e5e5;padding-top:12px"><div style="font-size:14px;font-weight:600;padding:0 12px">Mette Lund</div><div class="mut" style="font-size:12px;padding:0 12px">Owner</div><a href="#">Sign out</a></div>
@@ -77,15 +77,15 @@ tr.sel td{background:#f1f1f1}
 <div class="flt">
 <div class="fld" style="flex:1 1 260px"><label class="lb" for="q">Search</label><input id="q" class="in" placeholder="Name, asset tag or QR code"></div>
 <div class="fld"><label class="lb" for="c">Category</label><select id="c" class="in" style="min-width:150px"><option>All categories</option></select></div>
-<div class="fld"><span class="lb">Status</span><div style="display:flex;border:1.5px solid #222;border-radius:8px;overflow:hidden;height:40px;flex-wrap:wrap" role="group" aria-label="Status"><button type="button" style="border:0;background:#222;color:#fff;padding:0 12px;font:600 13px Inter">All</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Available</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Reserved</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Awaiting pick-up</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">On loan</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Overdue</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Awaiting check</button></div></div>
-<div style="display:flex;gap:6px;align-items:center;height:40px"><span class="new">OPEN</span><label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox"> Show archived</label></div>
+<div class="fld"><span class="lb">Status</span><div style="display:flex;border:1.5px solid #222;border-radius:8px;overflow:hidden;height:40px;flex-wrap:wrap" role="group" aria-label="Status"><button type="button" style="border:0;background:#222;color:#fff;padding:0 12px;font:600 13px Inter">All</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Available</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Reserved</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">On loan</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Overdue</button><button type="button" style="border:0;border-left:1.5px solid #222;background:#fff;padding:0 12px;font:600 13px Inter">Awaiting check</button></div></div>
+<div style="display:flex;gap:6px;align-items:center;height:40px"><label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox"> Show archived</label><span class="tag">C10</span></div>
 </div>
 <div class="tw"><table>
 <thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>Name ↑</th><th>Asset tag</th><th>Category</th><th>Status</th><th>Borrower</th><th>Due</th><th>Next reservation</th></tr></thead>
 <tbody>
 <tr><td><input type="checkbox" aria-label="Select Aputure 120d LGT-007"></td><td><a href="D-Item.dc.html" style="font-weight:600">Aputure 120d</a></td><td>LGT-007</td><td>Lighting</td><td><span class="badge off">On loan</span></td><td><a href="D-User.dc.html">Jonas Berg</a></td><td>Mon 14 Dec</td><td>Sara · 16 Dec</td></tr>
 <tr><td><input type="checkbox" aria-label="Select DJI RS 3 gimbal SUP-001"></td><td><a href="D-Item.dc.html" style="font-weight:600">DJI RS 3 gimbal</a></td><td>SUP-001</td><td>Support</td><td><span class="badge res">Reserved</span></td><td><span class="mut">—</span></td><td>—</td><td>Sara · now</td></tr>
-<tr><td><input type="checkbox" aria-label="Select Manfrotto tripod TRI-003"></td><td><a href="D-Item.dc.html" style="font-weight:600">Manfrotto tripod</a></td><td>TRI-003</td><td>Support</td><td><span class="badge wait">Awaiting pick-up</span></td><td><a href="D-User.dc.html">Anna Holm</a></td><td>Fri 11 Dec</td><td>—</td></tr>
+<tr><td><input type="checkbox" aria-label="Select Manfrotto tripod TRI-003"></td><td><a href="D-Item.dc.html" style="font-weight:600">Manfrotto tripod</a></td><td>TRI-003</td><td>Support</td><td><span class="badge off">On loan</span></td><td><a href="D-User.dc.html">Anna Holm</a></td><td>Fri 11 Dec</td><td>—</td></tr>
 <tr><td><input type="checkbox" aria-label="Select Rode NTG3 AUD-002"></td><td><a href="D-Item.dc.html" style="font-weight:600">Rode NTG3</a></td><td>AUD-002</td><td>Audio</td><td><span class="badge">Available</span></td><td><span class="mut">—</span></td><td>—</td><td>Ben · Mon 14 Dec</td></tr>
 <tr><td><input type="checkbox" aria-label="Select Sony A7 III CAM-004"></td><td><a href="D-Item.dc.html" style="font-weight:600">Sony A7 III</a></td><td>CAM-004</td><td>Camera</td><td><span class="badge wait">Awaiting check</span></td><td><a href="D-User.dc.html">Anna Holm</a></td><td>Sat 12 Dec</td><td>—</td></tr>
 <tr><td><input type="checkbox" aria-label="Select Sony A7 III CAM-005"></td><td><a href="D-Item.dc.html" style="font-weight:600">Sony A7 III</a></td><td>CAM-005</td><td>Camera</td><td><span class="badge">Available</span></td><td><span class="mut">—</span></td><td>—</td><td>—</td></tr>
@@ -95,7 +95,8 @@ tr.sel td{background:#f1f1f1}
 <div class="note" style="display:flex;gap:24px;flex-wrap:wrap">
 <span><strong style="color:#1f1f1f">Empty account:</strong> "No equipment yet" + Add your first item + Invite your team</span>
 <span><strong style="color:#1f1f1f">No results:</strong> "Nothing matches 'xyz'" + Clear filters</span>
-<span>Status is worked out from loans and reservations, never set by hand. "Show archived" is PRODUCT.md open question 4.</span>
+<span>Status is worked out from loans and reservations, never set by hand. Reserved items can still be borrowed, flagged, unless reservations are blocking.</span>
+<span><strong style="color:#1f1f1f">Show archived:</strong> archived items listed with an "Archived" badge and Unarchive.</span>
 </div>
 </main>
 </div>
