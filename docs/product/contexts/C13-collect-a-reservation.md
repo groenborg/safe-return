@@ -46,6 +46,7 @@ sequenceDiagram
 - Whoever collects becomes the borrower and is responsible for the items; the reservation still records who made it.
 - Collecting a reservation one may collect is never flagged.
 - Consent on an open reservation is recorded with the request.
+- When someone other than the reserver collects it, the reserver's reservation in My loans shows who collected it and when, once approved; no email. The loan itself is the Collector's: only they and admins see its details.
 
 **Examples**
 

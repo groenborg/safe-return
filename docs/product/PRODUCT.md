@@ -254,6 +254,7 @@ Rules no single card owns. Ids are stable; R3, R4, R6–R12, R14, R15, R17, R19 
 | Loan request approved | Borrower | Receipt | My loans, receipt | C16 |
 | Loan request rejected | Borrower | Yes, with any reason | My loans | C16 |
 | Pass-on request | The keeper | No | My loans, Requests for your items | C11, C13 |
+| Reservation collected by someone else | The reserver | No | On the reservation: who and when | C13 |
 | Pass-on approved | Requester | Receipt | My loans, receipt | C25 |
 | Pass-on rejected | Requester | Yes, with any reason | My loans | C25 |
 | Pass-on request became a loan request | Requester | Yes | My loans | C25 |
@@ -265,8 +266,7 @@ Rules no single card owns. Ids are stable; R3, R4, R6–R12, R14, R15, R17, R19 
 
 ## Open questions
 
-1. Are the people in a targeted audience told that a reservation was made for them, and how (C12)?
-2. Is the reserver told when someone else in the audience collects their reservation (C13)?
+None open as of 7 Dec 2026.
 
 ## Decisions
 
@@ -287,3 +287,4 @@ One dated line per decision from now on. Earlier decisions, up to 6 Dec 2026, ar
 - 7 Dec 2026: Items on loan can be passed on: a request for them becomes a pass-on request to the keeper, answered in My loans with no email. The keeper's loan ends as passed on, with no return check, and the requester gets a new loan with their own due date; only active loans qualify; admins are not asked. Mixed requests split automatically into a loan request and one pass-on request per keeper. If the keeper returns the item instead, the request becomes a loan request; unanswered requests wait (C11, C25).
 - 7 Dec 2026: Reservations no longer block borrowing; an account setting makes them blocking. Borrowing a reserved item is flagged but not capped, and the reserver is not told; reservations still never overlap each other (R23, C05, C11, C12).
 - 7 Dec 2026: Reservations have a pick-up audience: private (default), targeted (a list of emails, accepted without checking) or open (anyone, who confirms it was made for them). Whoever collects becomes the borrower. An item still on loan at the start can be asked of its keeper or waited for; the 2-hour expiry stays (C12, C13, C23).
+- 7 Dec 2026: The app does not tell a targeted audience about a reservation, or about its cancellation or expiry; the reserver tells them, and members discover it when they open or scan an item. When someone else collects a reservation, the reserver sees who and when in My loans, with no email, and no loan details (C12, C13).

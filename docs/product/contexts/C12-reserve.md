@@ -46,6 +46,7 @@ sequenceDiagram
 - Reservations do not block borrowing unless the account turns blocking on ([C05](C05-manage-admins-and-settings.md)). Anyone else who borrows a reserved item is flagged; the Reserver is not told.
 - A targeted audience is a list of emails. Any email is accepted without checking, so the list reveals nothing about who is in the account; only a user of the account with a listed email can collect.
 - There is no limit on how far ahead a reservation can start.
+- The app does not tell a targeted audience about the reservation, or about its cancellation or expiry: the Reserver tells them. Audience members see that they may collect it when they open or scan one of its items ([C11](C11-borrow-now.md) 1c).
 
 **Moves.** Reservation: new → Reserved.  
 **Next.** [C13](C13-collect-a-reservation.md), [C14](C14-cancel-a-reservation.md) or [C23](C23-expire-a-reservation.md).
