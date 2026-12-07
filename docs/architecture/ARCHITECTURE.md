@@ -1,8 +1,8 @@
-# Safe Return — Technical Architecture
+# Shelfed — Technical Architecture
 
 Dec 5, 2026, updated Dec 6, 2026 · @Simon Grønborg Olsen
 
-This document describes how Safe Return v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [PRODUCT.md](../product/PRODUCT.md) and its context cards hold. Behaviour and vocabulary live in PRODUCT.md, its [context cards](../product/contexts/) (C01–C24) and [GLOSSARY.md](../product/GLOSSARY.md); E-ids refer to the frozen [SPEC.md](../product/SPEC.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
+This document describes how Shelfed v1 is built: its components, the technology behind them, the services it depends on, and the mechanisms that make the rules in [PRODUCT.md](../product/PRODUCT.md) and its context cards hold. Behaviour and vocabulary live in PRODUCT.md, its [context cards](../product/contexts/) (C01–C24) and [GLOSSARY.md](../product/GLOSSARY.md); E-ids refer to the frozen [SPEC.md](../product/SPEC.md); the schema lives in [data-model.dbml](data-model.dbml). The schema changes this architecture needed are listed under [Data-model changes made for this architecture](#data-model-changes-made-for-this-architecture).
 
 ## Summary
 

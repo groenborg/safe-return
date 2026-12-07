@@ -14,7 +14,7 @@ Before production, record:
 | --- | --- |
 | Public application origin | `https://app.example.com`; supply the actual domain |
 | Sending domain | `mail.example.com` |
-| Sender | `Safe Return <noreply@mail.example.com>` |
+| Sender | `Shelfed <noreply@mail.example.com>` |
 | Reply address | A monitored support mailbox supplied by the operator |
 | Render | Frankfurt, one paid instance supporting Shell and pre-deploy commands |
 | Database | Neon Postgres 17, Frankfurt (`aws-eu-central-1`) |

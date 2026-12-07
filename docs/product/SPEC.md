@@ -8,7 +8,7 @@ Dec 3, 2026 · @Simon Grønborg Olsen
 
 Version 1 is a small web app where an admin manages equipment and sees who has what, and users reserve items, send loan requests and return items, with an admin approving every loan and every return. Every loan has a due date, capped by the item's max loan period. Users pick items by scanning their QR stickers or from a list. Everything else in the wireframes (extending loans, dashboard, pick-up and return checklists, phone app tabs, sticker management beyond printing) is an Extra, built on top of the v1 data model.
 
-**Accounts.** Each organisation that uses Safe Return has its own **Account**; every user, item and loan belongs to exactly one account and is never visible to another. The platform operator creates each account for an email address and the system sends a sign-up invitation to it; the person who accepts confirms the account, becomes its owner and invites their team. Expected size: 50–200 items and 20–100 users per account.
+**Accounts.** Each organisation that uses Shelfed has its own **Account**; every user, item and loan belongs to exactly one account and is never visible to another. The platform operator creates each account for an email address and the system sends a sign-up invitation to it; the person who accepts confirms the account, becomes its owner and invites their team. Expected size: 50–200 items and 20–100 users per account.
 
 **Problem.** Equipment is borrowed by many people, and there is no single place showing what exists, who has each item, and when it comes back.
 

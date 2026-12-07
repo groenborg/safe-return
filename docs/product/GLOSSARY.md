@@ -3,11 +3,11 @@
 The project's agreed vocabulary. Each entry says what a thing *is*; words under _Avoid_ are rejected synonyms. No implementation details or rules here: see PRODUCT.md.
 
 ## Account
-One organisation's private space in Safe Return; every user, item and loan belongs to exactly one account. An account is unconfirmed, with no users, until its sign-up invitation is accepted.
+One organisation's private space in Shelfed; every user, item and loan belongs to exactly one account. An account is unconfirmed, with no users, until its sign-up invitation is accepted.
 _Avoid_: organisation, tenant, workspace
 
 ## Platform operator
-A person who runs Safe Return itself and creates accounts from a command-line tool; not a member of any account, with no page or sign-in in the app.
+A person who runs Shelfed itself and creates accounts from a command-line tool; not a member of any account, with no page or sign-in in the app.
 _Avoid_: operator (on its own), super admin, staff
 
 ## Owner

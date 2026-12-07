@@ -1,4 +1,4 @@
-# Safe Return
+# Shelfed
 
 Equipment borrowing and returns for organizations. This repository will contain the full codebase alongside its product, design, architecture, and development documentation.
 

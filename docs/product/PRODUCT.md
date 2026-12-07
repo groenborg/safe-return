@@ -1,4 +1,4 @@
-# Safe Return: product outline
+# Shelfed: product outline
 
 Dec 6, 2026 · @Simon Grønborg Olsen
 
@@ -6,7 +6,7 @@ What we are building and the rules it must keep, kept short on purpose: behaviou
 
 ## Purpose
 
-Organisations lend equipment to their people. Safe Return shows what exists, who has each item and when it comes back, and makes every loan and every return pass through an admin.
+Organisations lend equipment to their people. Shelfed shows what exists, who has each item and when it comes back, and makes every loan and every return pass through an admin.
 
 ## Scope
 

@@ -84,7 +84,7 @@ eslint.config.js
 .prettierrc.json
 ```
 
-Name packages `@safe-return/web`, `@safe-return/api`, `@safe-return/cli`, `@safe-return/db`, and `@safe-return/shared`. Mark them private. Use `workspace:*` for internal dependencies.
+Name packages `@shelfed/web`, `@shelfed/api`, `@shelfed/cli`, `@shelfed/db`, and `@shelfed/shared`. Mark them private. Use `workspace:*` for internal dependencies.
 
 Dependency direction: web → shared; db → shared where needed; API → db/shared; CLI → API's explicit `operator` export. The operator export must be side-effect free: importing it cannot start HTTP, workers, or load unrelated API configuration. Web must never import db/API modules or server environment variables. Build shared → db → API → CLI, and web after shared. Package exports must work in the production image without TypeScript loaders or source aliases.
 
@@ -114,13 +114,13 @@ Example installation pattern, **after manifests exist** (repeat for the complete
 
 ```sh
 pnpm add -DwE typescript eslint @eslint/js typescript-eslint eslint-config-prettier prettier vitest @vitest/coverage-v8 @playwright/test concurrently @types/node dotenv-cli
-pnpm --filter @safe-return/web add -E react react-dom @tanstack/react-router @tanstack/react-query better-auth
-pnpm --filter @safe-return/api add -E hono @hono/node-server @hono/zod-validator better-auth pg-boss resend pino zod react react-dom @react-email/components @react-email/render
-pnpm --filter @safe-return/db add -E drizzle-orm pg
-pnpm --filter @safe-return/shared add -E zod
-pnpm --filter @safe-return/web add '@safe-return/shared@workspace:*'
-pnpm --filter @safe-return/api add '@safe-return/shared@workspace:*' '@safe-return/db@workspace:*'
-pnpm --filter @safe-return/cli add '@safe-return/api@workspace:*'
+pnpm --filter @shelfed/web add -E react react-dom @tanstack/react-router @tanstack/react-query better-auth
+pnpm --filter @shelfed/api add -E hono @hono/node-server @hono/zod-validator better-auth pg-boss resend pino zod react react-dom @react-email/components @react-email/render
+pnpm --filter @shelfed/db add -E drizzle-orm pg
+pnpm --filter @shelfed/shared add -E zod
+pnpm --filter @shelfed/web add '@shelfed/shared@workspace:*'
+pnpm --filter @shelfed/api add '@shelfed/shared@workspace:*' '@shelfed/db@workspace:*'
+pnpm --filter @shelfed/cli add '@shelfed/api@workspace:*'
 ```
 
 **Acceptance:** a fresh frozen install, lint, typecheck, and dependency-ordered build succeed. Internal imports resolve from built artifacts, and the browser build contains no server modules.
